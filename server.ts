@@ -1,0 +1,720 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import { AVAILABLE_IMAGES, DEFAULT_SITE_CONFIG } from "./server/defaultConfig.ts";
+import type { SiteConfig } from "./server/defaultConfig.ts";
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PORT = Number(process.env.PORT || 3000);
+const IS_PROD = process.env.NODE_ENV === "production";
+
+const DATA_DIR = path.resolve(__dirname, "data");
+const CONFIG_FILE = path.resolve(DATA_DIR, "site-config.json");
+const AUTH_FILE = path.resolve(DATA_DIR, "admin-auth.json");
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+
+interface StoredAdminAuth {
+  username: string;
+  passwordSalt: string;
+  passwordHash: string;
+  updatedAt: string;
+}
+
+interface SessionRecord {
+  username: string;
+  expiresAt: number;
+}
+
+interface LoginRateRecord {
+  attempts: number;
+  resetAt: number;
+}
+
+const activeSessions = new Map<string, SessionRecord>();
+const loginRateMap = new Map<string, LoginRateRecord>();
+
+function ensureDataDir(): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+}
+
+function assertInsideDataDir(targetPath: string): string {
+  const resolved = path.resolve(targetPath);
+  if (!resolved.startsWith(DATA_DIR + path.sep)) {
+    throw new Error("Invalid storage path");
+  }
+  return resolved;
+}
+
+function atomicWriteJson(filePath: string, payload: unknown): void {
+  ensureDataDir();
+  const safePath = assertInsideDataDir(filePath);
+  const tmpPath = `${safePath}.${crypto.randomBytes(6).toString("hex")}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), "utf8");
+  fs.renameSync(tmpPath, safePath);
+}
+
+function getEnvAdminCredentials(): { username: string; password: string } | null {
+  const username = (process.env.ADMIN_USERNAME || "").trim();
+  const password = process.env.ADMIN_PASSWORD || "";
+  if (username.length > 0 && password.length > 0) {
+    return { username, password };
+  }
+  return null;
+}
+
+function readStoredAdminAuth(): StoredAdminAuth | null {
+  try {
+    const safePath = assertInsideDataDir(AUTH_FILE);
+    if (!fs.existsSync(safePath)) return null;
+    const raw = JSON.parse(fs.readFileSync(safePath, "utf8")) as Partial<StoredAdminAuth>;
+    if (
+      typeof raw.username === "string" &&
+      typeof raw.passwordSalt === "string" &&
+      typeof raw.passwordHash === "string"
+    ) {
+      return {
+        username: raw.username,
+        passwordSalt: raw.passwordSalt,
+        passwordHash: raw.passwordHash,
+        updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function hashPassword(password: string, saltHex?: string): { salt: string; hash: string } {
+  const salt = saltHex || crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return { salt, hash: derived };
+}
+
+function safeEqualString(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) {
+    // Burn equal time before returning false
+    crypto.timingSafeEqual(bufA, bufA);
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function verifyPasswordAgainstStored(password: string, stored: StoredAdminAuth): boolean {
+  const derived = hashPassword(password, stored.passwordSalt).hash;
+  return safeEqualString(derived, stored.passwordHash);
+}
+
+function createSessionToken(username: string): string {
+  const nonce = crypto.randomBytes(24).toString("base64url");
+  const signature = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(`${username}:${nonce}`)
+    .digest("base64url");
+  const token = `${nonce}.${signature}`;
+  activeSessions.set(token, { username, expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+
+function extractBearerToken(req: Request): string | null {
+  const header = req.headers.authorization || "";
+  if (!header.startsWith("Bearer ")) return null;
+  const token = header.slice(7).trim();
+  return token.length > 10 ? token : null;
+}
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const token = extractBearerToken(req);
+  if (!token) {
+    res.status(401).json({ error: "Authentication required." });
+    return;
+  }
+  const session = activeSessions.get(token);
+  if (!session || session.expiresAt < Date.now()) {
+    if (session) activeSessions.delete(token);
+    res.status(401).json({ error: "Session expired. Please sign in again." });
+    return;
+  }
+  (req as Request & { adminUser?: string }).adminUser = session.username;
+  next();
+}
+
+function checkLoginRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginRateMap.get(ip);
+  if (!entry || entry.resetAt < now) {
+    loginRateMap.set(ip, { attempts: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  entry.attempts += 1;
+  return entry.attempts <= 12;
+}
+
+// =========================================================
+// SAFE SANITIZATION HELPERS
+// =========================================================
+function cleanStr(val: unknown, fallback: string, maxLen = 600): string {
+  if (typeof val !== "string") return fallback;
+  return val.trim().slice(0, maxLen);
+}
+
+function cleanUrl(val: unknown, fallback: string): string {
+  if (typeof val !== "string") return fallback;
+  const trimmed = val.trim().slice(0, 500);
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith("#") || trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:") {
+      return trimmed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+function cleanEmail(val: unknown, fallback: string): string {
+  if (typeof val !== "string") return fallback;
+  const trimmed = val.trim().slice(0, 120);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : fallback;
+}
+
+function cleanStringArray(val: unknown, fallback: string[], maxItems = 60, maxLen = 180): string[] {
+  if (!Array.isArray(val)) return fallback;
+  const out = val
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim().slice(0, maxLen))
+    .filter(Boolean)
+    .slice(0, maxItems);
+  return out.length > 0 ? out : fallback;
+}
+
+function sanitizeSiteConfig(input: unknown): SiteConfig {
+  const src = (input && typeof input === "object" ? input : {}) as Record<string, any>;
+  const d = DEFAULT_SITE_CONFIG;
+
+  const stats = Array.isArray(src.stats)
+    ? src.stats.slice(0, 4).map((item: any, idx: number) => ({
+        value: cleanStr(item?.value, d.stats[idx]?.value ?? "", 40),
+        label: cleanStr(item?.label, d.stats[idx]?.label ?? "", 60),
+        countTarget:
+          typeof item?.countTarget === "number" && Number.isFinite(item.countTarget) && item.countTarget >= 0
+            ? Math.min(Math.round(item.countTarget), 10_000_000)
+            : null,
+        suffix: cleanStr(item?.suffix, "", 8),
+      }))
+    : d.stats;
+
+  const folders = Array.isArray(src.folders)
+    ? src.folders
+        .slice(0, 36)
+        .map((f: any) => ({
+          emoji: cleanStr(f?.emoji, "📁", 8),
+          name: cleanStr(f?.name, "Category", 60),
+          isMore: Boolean(f?.isMore),
+          subtitle: f?.subtitle ? cleanStr(f.subtitle, "", 120) : undefined,
+        }))
+        .filter((f: any) => f.name.length > 0)
+    : d.folders;
+
+  const gallery = Array.isArray(src.gallery)
+    ? src.gallery
+        .slice(0, 16)
+        .map((g: any) => ({
+          image: cleanUrl(g?.image, d.gallery[0].image),
+          title: cleanStr(g?.title, "Pattern Pack", 80),
+          shortLabel: cleanStr(g?.shortLabel, "", 80),
+          desc: cleanStr(g?.desc, "", 320),
+          cropBottom: Boolean(g?.cropBottom),
+        }))
+    : d.gallery;
+
+  const perfectFor = Array.isArray(src.perfectFor)
+    ? src.perfectFor.slice(0, 16).map((a: any) => ({
+        emoji: cleanStr(a?.emoji, "🧶", 8),
+        title: cleanStr(a?.title, "Makers", 60),
+      }))
+    : d.perfectFor;
+
+  const benefits = Array.isArray(src.benefits)
+    ? src.benefits.slice(0, 16).map((b: any) => ({
+        title: cleanStr(b?.title, "", 120),
+        desc: cleanStr(b?.desc, "", 320),
+      })).filter((b: any) => b.title.length > 0)
+    : d.benefits;
+
+  const steps = Array.isArray(src.steps)
+    ? src.steps.slice(0, 6).map((s: any) => ({
+        title: cleanStr(s?.title, "", 120),
+        desc: cleanStr(s?.desc, "", 280),
+      })).filter((s: any) => s.title.length > 0)
+    : d.steps;
+
+  const testimonials = Array.isArray(src.testimonials)
+    ? src.testimonials.slice(0, 12).map((t: any) => ({
+        quote: cleanStr(t?.quote, "", 420),
+        name: cleanStr(t?.name, "[Customer name]", 80),
+        meta: cleanStr(t?.meta, "", 80),
+        initials: cleanStr(t?.initials, "CN", 4),
+      })).filter((t: any) => t.quote.length > 0)
+    : d.testimonials;
+
+  const faqs = Array.isArray(src.faqs)
+    ? src.faqs.slice(0, 30).map((f: any) => ({
+        question: cleanStr(f?.question, "", 200),
+        answer: cleanStr(f?.answer, "", 1200),
+      })).filter((f: any) => f.question.length > 0)
+    : d.faqs;
+
+  const rawTiers = src.pricingSection?.tiers;
+  const tiers = Array.isArray(rawTiers)
+    ? rawTiers.slice(0, 4).map((t: any, idx: number) => ({
+        id: cleanStr(t?.id, `tier-${idx + 1}`, 40).replace(/[^a-zA-Z0-9_-]/g, "") || `tier-${idx + 1}`,
+        name: cleanStr(t?.name, "Bundle Option", 80),
+        badge: cleanStr(t?.badge, "", 40),
+        price: cleanStr(t?.price, "$XX", 24),
+        oldPrice: cleanStr(t?.oldPrice, "", 24),
+        description: cleanStr(t?.description, "", 240),
+        features: cleanStringArray(t?.features, ["Instant digital download"], 16, 140),
+        buttonText: cleanStr(t?.buttonText, "Get Instant Access", 60),
+        checkoutUrl: cleanUrl(t?.checkoutUrl, cleanUrl(src.checkoutUrl, d.checkoutUrl)),
+        highlighted: Boolean(t?.highlighted),
+      }))
+    : d.pricingSection.tiers;
+
+  return {
+    brandName: cleanStr(src.brandName, d.brandName, 80),
+    tagline: cleanStr(src.tagline, d.tagline, 140),
+    logoPath: cleanUrl(src.logoPath, d.logoPath),
+    announcementText: cleanStr(src.announcementText, d.announcementText, 180),
+    supportEmail: cleanEmail(src.supportEmail, d.supportEmail),
+    currency: cleanStr(src.currency, d.currency, 8).toUpperCase(),
+    currentPrice: cleanStr(src.currentPrice, d.currentPrice, 24),
+    oldPrice: cleanStr(src.oldPrice, d.oldPrice, 24),
+    discountText: cleanStr(src.discountText, d.discountText, 32),
+    priceNote: cleanStr(src.priceNote, d.priceNote, 80),
+    checkoutUrl: cleanUrl(src.checkoutUrl, d.checkoutUrl),
+    showCountdown: Boolean(src.showCountdown),
+    countdownMinutes:
+      typeof src.countdownMinutes === "number" && Number.isFinite(src.countdownMinutes)
+        ? Math.max(5, Math.min(1440, Math.round(src.countdownMinutes)))
+        : d.countdownMinutes,
+    countdownLabel: cleanStr(src.countdownLabel, d.countdownLabel, 80),
+
+    hero: {
+      bundleLabel: cleanStr(src.hero?.bundleLabel, d.hero.bundleLabel, 120),
+      bundleSublabel: cleanStr(src.hero?.bundleSublabel, d.hero.bundleSublabel, 80),
+      headlinePrefix: cleanStr(src.hero?.headlinePrefix, d.hero.headlinePrefix, 100),
+      headlineHighlight: cleanStr(src.hero?.headlineHighlight, d.hero.headlineHighlight, 40),
+      headlineSuffix: cleanStr(src.hero?.headlineSuffix, d.hero.headlineSuffix, 160),
+      subheadline: cleanStr(src.hero?.subheadline, d.hero.subheadline, 400),
+      primaryCta: cleanStr(src.hero?.primaryCta, d.hero.primaryCta, 60),
+      secondaryCta: cleanStr(src.hero?.secondaryCta, d.hero.secondaryCta, 60),
+      badgeText: cleanStr(src.hero?.badgeText, d.hero.badgeText, 60),
+      captionNote: cleanStr(src.hero?.captionNote, d.hero.captionNote, 140),
+      trustBadges: cleanStringArray(src.hero?.trustBadges, d.hero.trustBadges, 6, 40),
+      frontImage: cleanUrl(src.hero?.frontImage, d.hero.frontImage),
+      leftImage: cleanUrl(src.hero?.leftImage, d.hero.leftImage),
+      rightImage: cleanUrl(src.hero?.rightImage, d.hero.rightImage),
+      peekImage: cleanUrl(src.hero?.peekImage, d.hero.peekImage),
+    },
+
+    stats: stats.length > 0 ? stats : d.stats,
+    includedHeading: {
+      kicker: cleanStr(src.includedHeading?.kicker, d.includedHeading.kicker, 80),
+      title: cleanStr(src.includedHeading?.title, d.includedHeading.title, 120),
+      subtitle: cleanStr(src.includedHeading?.subtitle, d.includedHeading.subtitle, 280),
+    },
+    includedItems: cleanStringArray(src.includedItems, d.includedItems, 60, 120),
+
+    collectionHeading: {
+      kicker: cleanStr(src.collectionHeading?.kicker, d.collectionHeading.kicker, 80),
+      title: cleanStr(src.collectionHeading?.title, d.collectionHeading.title, 120),
+      subtitle: cleanStr(src.collectionHeading?.subtitle, d.collectionHeading.subtitle, 280),
+    },
+    folders: folders.length > 0 ? folders : d.folders,
+
+    galleryHeading: {
+      title: cleanStr(src.galleryHeading?.title, d.galleryHeading.title, 120),
+      subtitle: cleanStr(src.galleryHeading?.subtitle, d.galleryHeading.subtitle, 260),
+    },
+    gallery: gallery.length > 0 ? gallery : d.gallery,
+
+    midCta: {
+      title: cleanStr(src.midCta?.title, d.midCta.title, 140),
+      subtitle: cleanStr(src.midCta?.subtitle, d.midCta.subtitle, 280),
+      buttonText: cleanStr(src.midCta?.buttonText, d.midCta.buttonText, 60),
+      note: cleanStr(src.midCta?.note, d.midCta.note, 140),
+    },
+
+    perfectForHeading: {
+      kicker: cleanStr(src.perfectForHeading?.kicker, d.perfectForHeading.kicker, 80),
+      title: cleanStr(src.perfectForHeading?.title, d.perfectForHeading.title, 120),
+      subtitle: cleanStr(src.perfectForHeading?.subtitle, d.perfectForHeading.subtitle, 280),
+    },
+    perfectFor: perfectFor.length > 0 ? perfectFor : d.perfectFor,
+
+    benefitsHeading: {
+      kicker: cleanStr(src.benefitsHeading?.kicker, d.benefitsHeading.kicker, 80),
+      title: cleanStr(src.benefitsHeading?.title, d.benefitsHeading.title, 120),
+      subtitle: cleanStr(src.benefitsHeading?.subtitle, d.benefitsHeading.subtitle, 280),
+    },
+    benefits: benefits.length > 0 ? benefits : d.benefits,
+
+    comparisonHeading: {
+      kicker: cleanStr(src.comparisonHeading?.kicker, d.comparisonHeading.kicker, 80),
+      title: cleanStr(src.comparisonHeading?.title, d.comparisonHeading.title, 120),
+      subtitle: cleanStr(src.comparisonHeading?.subtitle, d.comparisonHeading.subtitle, 280),
+    },
+    comparison: {
+      leftTitle: cleanStr(src.comparison?.leftTitle, d.comparison.leftTitle, 100),
+      leftPriceLabel: cleanStr(src.comparison?.leftPriceLabel, d.comparison.leftPriceLabel, 100),
+      leftItems: cleanStringArray(src.comparison?.leftItems, d.comparison.leftItems, 12, 160),
+      rightTitle: cleanStr(src.comparison?.rightTitle, d.comparison.rightTitle, 100),
+      rightButtonText: cleanStr(src.comparison?.rightButtonText, d.comparison.rightButtonText, 60),
+      rightItems: cleanStringArray(src.comparison?.rightItems, d.comparison.rightItems, 12, 160),
+    },
+
+    howItWorksHeading: {
+      kicker: cleanStr(src.howItWorksHeading?.kicker, d.howItWorksHeading.kicker, 80),
+      title: cleanStr(src.howItWorksHeading?.title, d.howItWorksHeading.title, 120),
+      subtitle: cleanStr(src.howItWorksHeading?.subtitle, d.howItWorksHeading.subtitle, 280),
+    },
+    steps: steps.length > 0 ? steps : d.steps,
+
+    pricingSection: {
+      enabled: Boolean(src.pricingSection?.enabled),
+      kicker: cleanStr(src.pricingSection?.kicker, d.pricingSection.kicker, 80),
+      title: cleanStr(src.pricingSection?.title, d.pricingSection.title, 120),
+      subtitle: cleanStr(src.pricingSection?.subtitle, d.pricingSection.subtitle, 260),
+      tiers: tiers.length > 0 ? tiers : d.pricingSection.tiers,
+    },
+
+    reviewsHeading: {
+      kicker: cleanStr(src.reviewsHeading?.kicker, d.reviewsHeading.kicker, 80),
+      title: cleanStr(src.reviewsHeading?.title, d.reviewsHeading.title, 120),
+      subtitle: cleanStr(src.reviewsHeading?.subtitle, d.reviewsHeading.subtitle, 260),
+    },
+    showReviewsPlaceholderNotice:
+      typeof src.showReviewsPlaceholderNotice === "boolean"
+        ? src.showReviewsPlaceholderNotice
+        : d.showReviewsPlaceholderNotice,
+    testimonials,
+
+    importantNotice: {
+      badge: cleanStr(src.importantNotice?.badge, d.importantNotice.badge, 40),
+      title: cleanStr(src.importantNotice?.title, d.importantNotice.title, 120),
+      lead: cleanStr(src.importantNotice?.lead, d.importantNotice.lead, 240),
+      body: cleanStr(src.importantNotice?.body, d.importantNotice.body, 560),
+      image: cleanUrl(src.importantNotice?.image, d.importantNotice.image),
+      points: cleanStringArray(src.importantNotice?.points, d.importantNotice.points, 8, 160),
+    },
+
+    faqHeading: {
+      kicker: cleanStr(src.faqHeading?.kicker, d.faqHeading.kicker, 80),
+      title: cleanStr(src.faqHeading?.title, d.faqHeading.title, 120),
+      subtitle: cleanStr(src.faqHeading?.subtitle, d.faqHeading.subtitle, 260),
+    },
+    faqs: faqs.length > 0 ? faqs : d.faqs,
+
+    finalCta: {
+      title: cleanStr(src.finalCta?.title, d.finalCta.title, 140),
+      subtitle: cleanStr(src.finalCta?.subtitle, d.finalCta.subtitle, 280),
+      buttonText: cleanStr(src.finalCta?.buttonText, d.finalCta.buttonText, 60),
+    },
+
+    footer: {
+      disclaimer: cleanStr(src.footer?.disclaimer, d.footer.disclaimer, 600),
+      policies: {
+        privacy: {
+          title: cleanStr(src.footer?.policies?.privacy?.title, d.footer.policies.privacy.title, 120),
+          body: cleanStr(src.footer?.policies?.privacy?.body, d.footer.policies.privacy.body, 1800),
+          url: src.footer?.policies?.privacy?.url ? cleanUrl(src.footer.policies.privacy.url, "") : "",
+        },
+        terms: {
+          title: cleanStr(src.footer?.policies?.terms?.title, d.footer.policies.terms.title, 120),
+          body: cleanStr(src.footer?.policies?.terms?.body, d.footer.policies.terms.body, 1800),
+          url: src.footer?.policies?.terms?.url ? cleanUrl(src.footer.policies.terms.url, "") : "",
+        },
+        refund: {
+          title: cleanStr(src.footer?.policies?.refund?.title, d.footer.policies.refund.title, 120),
+          body: cleanStr(src.footer?.policies?.refund?.body, d.footer.policies.refund.body, 1800),
+          url: src.footer?.policies?.refund?.url ? cleanUrl(src.footer.policies.refund.url, "") : "",
+        },
+        contact: {
+          title: cleanStr(src.footer?.policies?.contact?.title, d.footer.policies.contact.title, 120),
+          body: cleanStr(src.footer?.policies?.contact?.body, d.footer.policies.contact.body, 1800),
+          url: src.footer?.policies?.contact?.url ? cleanUrl(src.footer.policies.contact.url, "") : "",
+        },
+      },
+    },
+  };
+}
+
+function readSiteConfig(): SiteConfig {
+  try {
+    const safePath = assertInsideDataDir(CONFIG_FILE);
+    if (!fs.existsSync(safePath)) {
+      return DEFAULT_SITE_CONFIG;
+    }
+    const parsed = JSON.parse(fs.readFileSync(safePath, "utf8"));
+    return sanitizeSiteConfig(parsed);
+  } catch {
+    return DEFAULT_SITE_CONFIG;
+  }
+}
+
+async function startServer(): Promise<void> {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "512kb" }));
+
+  // Basic security headers for API and pages
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    next();
+  });
+
+  // =========================================================
+  // PUBLIC SITE CONFIG ROUTE
+  // =========================================================
+  app.get("/api/site-config", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(readSiteConfig());
+  });
+
+  // =========================================================
+  // ADMIN AUTH ROUTES
+  // =========================================================
+  app.get("/api/admin/status", (_req, res) => {
+    const envAdmin = getEnvAdminCredentials();
+    if (envAdmin) {
+      res.json({ configured: true, envManaged: true });
+      return;
+    }
+    const stored = readStoredAdminAuth();
+    res.json({ configured: Boolean(stored), envManaged: false });
+  });
+
+  app.post("/api/admin/setup", (req, res) => {
+    if (getEnvAdminCredentials()) {
+      res.status(403).json({ error: "Admin credentials are managed by environment secrets." });
+      return;
+    }
+    if (readStoredAdminAuth()) {
+      res.status(403).json({ error: "Admin account is already set up. Please sign in." });
+      return;
+    }
+    const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (username.length < 3 || username.length > 40) {
+      res.status(400).json({ error: "Username must be between 3 and 40 characters." });
+      return;
+    }
+    if (password.length < 4 || password.length > 128) {
+      res.status(400).json({ error: "Password must be between 4 and 128 characters." });
+      return;
+    }
+
+    const { salt, hash } = hashPassword(password);
+    const record: StoredAdminAuth = {
+      username,
+      passwordSalt: salt,
+      passwordHash: hash,
+      updatedAt: new Date().toISOString(),
+    };
+    atomicWriteJson(AUTH_FILE, record);
+
+    const token = createSessionToken(username);
+    res.status(201).json({ token, username, envManaged: false });
+  });
+
+  app.post("/api/admin/login", (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    if (!checkLoginRateLimit(ip)) {
+      res.status(429).json({ error: "Too many sign-in attempts. Please wait a minute and try again." });
+      return;
+    }
+
+    const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!username || !password) {
+      res.status(400).json({ error: "Please enter both username and password." });
+      return;
+    }
+
+    const envAdmin = getEnvAdminCredentials();
+    if (envAdmin) {
+      const okUser = safeEqualString(username, envAdmin.username);
+      const okPass = safeEqualString(password, envAdmin.password);
+      if (!okUser || !okPass) {
+        res.status(401).json({ error: "Invalid username or password." });
+        return;
+      }
+      const token = createSessionToken(envAdmin.username);
+      res.json({ token, username: envAdmin.username, envManaged: true });
+      return;
+    }
+
+    const stored = readStoredAdminAuth();
+    if (!stored) {
+      res.status(409).json({ error: "Admin account has not been set up yet." });
+      return;
+    }
+
+    const okUser = safeEqualString(username, stored.username);
+    const okPass = verifyPasswordAgainstStored(password, stored);
+    if (!okUser || !okPass) {
+      res.status(401).json({ error: "Invalid username or password." });
+      return;
+    }
+
+    const token = createSessionToken(stored.username);
+    res.json({ token, username: stored.username, envManaged: false });
+  });
+
+  app.post("/api/admin/logout", (req, res) => {
+    const token = extractBearerToken(req);
+    if (token) activeSessions.delete(token);
+    res.json({ ok: true });
+  });
+
+  app.get("/api/admin/me", requireAdminAuth, (req, res) => {
+    res.json({
+      username: (req as Request & { adminUser?: string }).adminUser || "",
+      envManaged: Boolean(getEnvAdminCredentials()),
+      images: AVAILABLE_IMAGES,
+    });
+  });
+
+  app.post("/api/admin/credentials", requireAdminAuth, (req, res) => {
+    if (getEnvAdminCredentials()) {
+      res.status(403).json({ error: "Credentials are managed via environment variables (ADMIN_USERNAME / ADMIN_PASSWORD)." });
+      return;
+    }
+    const stored = readStoredAdminAuth();
+    if (!stored) {
+      res.status(409).json({ error: "No admin account found." });
+      return;
+    }
+
+    const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
+    const newUsername = typeof req.body?.newUsername === "string" ? req.body.newUsername.trim() : stored.username;
+    const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+
+    if (!verifyPasswordAgainstStored(currentPassword, stored)) {
+      res.status(401).json({ error: "Current password is incorrect." });
+      return;
+    }
+    if (newUsername.length < 3 || newUsername.length > 40) {
+      res.status(400).json({ error: "New username must be 3–40 characters." });
+      return;
+    }
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      res.status(400).json({ error: "New password must be at least 6 characters." });
+      return;
+    }
+
+    const { salt, hash } = hashPassword(newPassword);
+    atomicWriteJson(AUTH_FILE, {
+      username: newUsername,
+      passwordSalt: salt,
+      passwordHash: hash,
+      updatedAt: new Date().toISOString(),
+    });
+
+    // Invalidate all existing sessions and return a fresh one
+    activeSessions.clear();
+    const token = createSessionToken(newUsername);
+    res.json({ ok: true, token, username: newUsername });
+  });
+
+  // =========================================================
+  // PROTECTED SITE CONFIG MUTATION ROUTES
+  // =========================================================
+  app.put("/api/admin/site-config", requireAdminAuth, (req, res) => {
+    if (!req.body || typeof req.body !== "object") {
+      res.status(400).json({ error: "Invalid site configuration payload." });
+      return;
+    }
+    const sanitized = sanitizeSiteConfig(req.body);
+    atomicWriteJson(CONFIG_FILE, sanitized);
+    res.json({ ok: true, config: sanitized, savedAt: new Date().toISOString() });
+  });
+
+  app.post("/api/admin/site-config/reset", requireAdminAuth, (_req, res) => {
+    atomicWriteJson(CONFIG_FILE, DEFAULT_SITE_CONFIG);
+    res.json({ ok: true, config: DEFAULT_SITE_CONFIG, savedAt: new Date().toISOString() });
+  });
+
+  // =========================================================
+  // FRONTEND SERVING (Vite dev middleware / production dist)
+  // =========================================================
+  if (!IS_PROD) {
+    const { createServer: createViteServer } = await import("vite");
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "mpa",
+    });
+
+    app.get(["/admin", "/admin/"], async (req, res, next) => {
+      try {
+        const htmlPath = path.resolve(__dirname, "admin.html");
+        const raw = fs.readFileSync(htmlPath, "utf8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
+        res.status(200).setHeader("Content-Type", "text/html").end(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    app.use(vite.middlewares);
+
+    app.get("/", async (req, res, next) => {
+      try {
+        const htmlPath = path.resolve(__dirname, "index.html");
+        const raw = fs.readFileSync(htmlPath, "utf8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
+        res.status(200).setHeader("Content-Type", "text/html").end(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
+  } else {
+    const distDir = path.resolve(__dirname, "dist");
+    app.use(express.static(distDir));
+    app.get(["/admin", "/admin/"], (_req, res) => {
+      res.sendFile(path.join(distDir, "admin.html"));
+    });
+    app.get("/", (_req, res) => {
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`mycrochet.shop server running on http://localhost:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

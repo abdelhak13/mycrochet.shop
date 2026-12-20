@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Panel — mycrochet.shop</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='22' fill='%23B98BE0' stroke='%234A2A1A' stroke-width='3'/%3E%3Cpath d='M16 24c10 6 22 6 32-2M12 36c12 5 26 2 38-6' fill='none' stroke='%237A4FA3' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='32' r='2.5' fill='%234A2A1A'/%3E%3Ccircle cx='39' cy='32' r='2.5' fill='%234A2A1A'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --lavender: #B98BE0;
+      --lavender-mid: #9D6AD0;
+      --lavender-light: #E9D9F7;
+      --lavender-soft: #F5EEFC;
+      --purple-deep: #7A4FA3;
+      --purple-ink: #5A357D;
+      --brown: #4A2A1A;
+      --brown-soft: #6D4937;
+      --brown-muted: #8B6C5B;
+      --cream: #FFF8EE;
+      --white: #FFFFFF;
+      --pink: #F7A9B8;
+      --pink-soft: #FEECEF;
+      --orange: #F5A623;
+      --orange-bright: #FFB638;
+      --orange-hover: #DF8E0F;
+      --sage: #DDF2E5;
+      --sage-ink: #225E3B;
+      --danger: #B42341;
+      --danger-bg: #FDECEF;
+      --border: rgba(122, 79, 163, 0.18);
+
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-xs: 0 3px 10px rgba(74, 42, 26, 0.05);
+      --shadow-sm: 0 10px 28px rgba(74, 42, 26, 0.08);
+      --shadow-md: 0 18px 40px rgba(122, 79, 163, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--brown);
+      background: var(--cream);
+      background-image:
+        radial-gradient(circle at 10% 5%, rgba(233, 217, 247, 0.55) 0%, transparent 32%),
+        radial-gradient(circle at 90% 10%, rgba(247, 169, 184, 0.25) 0%, transparent 28%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0;
+      color: var(--brown);
+      line-height: 1.2;
+    }
+
+    p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--purple-deep); outline-offset: 2px; }
+
+    /* =========================================================
+       AUTH SCREEN (Login / First-Run Setup)
+       ========================================================= */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border: 2px dashed var(--lavender);
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .auth-logo {
+      height: 70px;
+      width: auto;
+      margin: 0 auto 10px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .auth-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple-deep);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .auth-card h1 {
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+    }
+    .auth-sub {
+      color: var(--brown-soft);
+      font-size: 0.94rem;
+      margin-bottom: 22px;
+    }
+    .auth-form {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-tip {
+      background: var(--lavender-soft);
+      border: 1.5px solid var(--lavender-light);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      color: var(--purple-ink);
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .auth-error {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--pink);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .auth-error.is-open { display: block; }
+    .auth-back {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--purple-deep);
+      text-decoration: none;
+    }
+    .auth-back:hover { text-decoration: underline; }
+
+    /* =========================================================
+       FORM CONTROLS & BUTTONS
+       ========================================================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--brown);
+    }
+    .field .hint {
+      font-size: 0.78rem;
+      color: var(--brown-muted);
+      font-weight: 600;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #FFFDFA;
+      color: var(--brown);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--purple-deep);
+      box-shadow: 0 0 0 3px rgba(185, 139, 224, 0.28);
+      background: var(--white);
+    }
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .password-wrap {
+      position: relative;
+    }
+    .password-wrap .input { padding-right: 60px; }
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--purple-deep);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--brown);
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--purple-deep);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--orange-bright) 0%, var(--orange) 100%);
+      color: var(--brown);
+      border-color: rgba(74, 42, 26, 0.12);
+      box-shadow: 0 8px 20px rgba(245, 166, 35, 0.34);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, var(--orange) 0%, var(--orange-hover) 100%);
+      transform: translateY(-1px);
+    }
+    .btn-purple {
+      background: var(--purple-deep);
+      color: #FFFFFF;
+    }
+    .btn-purple:hover:not(:disabled) {
+      background: var(--purple-ink);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: var(--white);
+      color: var(--brown);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--lavender);
+      background: var(--lavender-soft);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(180, 35, 65, 0.2);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #FCD8E0;
+    }
+    .btn-sm {
+      padding: 6px 13px;
+      font-size: 0.84rem;
+    }
+    .btn-block { width: 100%; padding-block: 13px; font-size: 1.02rem; }
+
+    /* =========================================================
+       DASHBOARD LAYOUT
+       ========================================================= */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+    .app-shell.is-active { display: block; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 66px;
+      background: rgba(255, 248, 238, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 14px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .topbar-logo {
+      height: 40px;
+      width: auto;
+      mix-blend-mode: multiply;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--brown);
+    }
+    .topbar-user {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--brown-muted);
+      white-space: nowrap;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--brown);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      display: none;
+      padding: 18px 14px 32px;
+      border-right: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.52);
+    }
+    .sidebar.is-open {
+      display: block;
+      position: fixed;
+      inset: 66px 0 0 0;
+      z-index: 38;
+      background: var(--cream);
+      overflow-y: auto;
+      border-right: 0;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--brown-soft);
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 11px 14px;
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-item:hover {
+      background: var(--lavender-soft);
+      color: var(--purple-ink);
+    }
+    .nav-item.is-active {
+      background: var(--white);
+      border-color: var(--lavender);
+      color: var(--purple-ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .main-pane {
+      padding: 24px 18px 120px;
+      min-width: 0;
+    }
+    .pane-header {
+      margin-bottom: 22px;
+    }
+    .pane-header h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      margin-bottom: 5px;
+    }
+    .pane-header p {
+      color: var(--brown-soft);
+      font-size: 0.95rem;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed rgba(185, 139, 224, 0.35);
+    }
+    .card-head h3 { font-size: 1.16rem; }
+    .card-head p { font-size: 0.86rem; color: var(--brown-muted); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .span-2 { grid-column: 1 / -1; }
+
+    /* Overview KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--brown-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--purple-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .quick-link {
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .quick-link:hover {
+      border-color: var(--lavender);
+      transform: translateY(-2px);
+    }
+    .quick-link strong { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--brown); }
+    .quick-link span { font-size: 0.83rem; color: var(--brown-soft); }
+
+    /* Repeatable list rows */
+    .repeat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .repeat-row {
+      background: var(--cream);
+      border: 1.5px solid rgba(185, 139, 224, 0.34);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .repeat-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .repeat-row-title {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--purple-ink);
+    }
+    .repeat-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .inline-row .input { flex: 1; }
+
+    /* Live mini preview for pricing tier */
+    .tier-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .tier-preview-card {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FFFDFA;
+      padding: 18px;
+      text-align: center;
+    }
+    .tier-preview-card.is-highlighted {
+      border: 2.5px solid var(--lavender-mid);
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--lavender-soft) 100%);
+    }
+    .tier-badge-chip {
+      display: inline-block;
+      background: var(--orange);
+      color: var(--brown);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tier-price-big {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      color: var(--purple-ink);
+      font-weight: 700;
+      margin: 6px 0;
+    }
+    .tier-price-old {
+      font-size: 0.95rem;
+      text-decoration: line-through;
+      color: var(--brown-muted);
+      margin-right: 6px;
+    }
+
+    .img-thumb-preview {
+      width: 100%;
+      max-width: 140px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--lavender-light);
+      background: var(--white);
+      margin-top: 6px;
+    }
+    .img-thumb-preview.is-logo {
+      aspect-ratio: auto;
+      max-height: 76px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* Sticky Save Bar */
+    .save-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid var(--lavender-light);
+      box-shadow: 0 -8px 26px rgba(74, 42, 26, 0.08);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .save-status {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--brown-soft);
+    }
+    .save-status.is-dirty { color: var(--purple-ink); }
+    .save-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 78px;
+      right: 18px;
+      z-index: 90;
+      background: var(--brown);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.is-success { background: var(--sage-ink); }
+    .toast.is-error { background: var(--danger); }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .tier-preview-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      .menu-btn { display: none; }
+      .layout-grid {
+        grid-template-columns: 248px 1fr;
+        min-height: calc(100vh - 66px);
+      }
+      .sidebar {
+        display: block;
+        position: sticky;
+        top: 66px;
+        height: calc(100vh - 66px);
+        overflow-y: auto;
+      }
+      .main-pane { padding: 30px 32px 110px; }
+      .save-bar { left: 248px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       AUTH SHELL (First-Run Setup / Sign In)
+       ========================================================= -->
+  <div class="auth-shell" id="auth-shell">
+    <div class="auth-card">
+      <img src="/assets/aistudio/mycrochetshop_a62812ea.png" alt="mycrochet.shop logo" class="auth-logo" />
+      <span class="auth-kicker" id="auth-kicker">Store Admin</span>
+      <h1 id="auth-title">Welcome Back</h1>
+      <p class="auth-sub" id="auth-sub">Sign in to edit landing page sections, pricing, folders, reviews, and FAQs.</p>
+
+      <div class="auth-tip" id="auth-tip" style="display:none;"></div>
+      <div class="auth-error" id="auth-error" role="alert"></div>
+
+      <form class="auth-form" id="auth-form" autocomplete="on">
+        <div class="field">
+          <label for="auth-username">Username</label>
+          <input class="input" id="auth-username" type="text" required minlength="3" maxlength="40" autocomplete="username" placeholder="e.g. admin" />
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <div class="password-wrap">
+            <input class="input" id="auth-password" type="password" required minlength="4" maxlength="128" autocomplete="current-password" placeholder="Enter password" />
+            <button type="button" class="password-toggle" id="auth-pw-toggle">Show</button>
+          </div>
+        </div>
+
+        <div class="field" id="auth-confirm-wrap" style="display:none;">
+          <label for="auth-confirm">Confirm password</label>
+          <input class="input" id="auth-confirm" type="password" minlength="4" maxlength="128" autocomplete="new-password" placeholder="Repeat password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Sign In</button>
+      </form>
+
+      <a href="/" class="auth-back">← Back to mycrochet.shop</a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADMIN DASHBOARD SHELL
+       ========================================================= -->
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" id="sidebar-toggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <img src="/assets/aistudio/mycrochetshop_a62812ea.png" alt="mycrochet.shop" class="topbar-logo" />
+        <span class="topbar-title">Admin Studio</span>
+        <span class="topbar-user" id="topbar-user"></span>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">View Site ↗</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <aside class="sidebar" id="sidebar" aria-label="Admin sections">
+        <nav class="nav-list" id="nav-list">
+          <button type="button" class="nav-item is-active" data-tab="overview">🏠 Overview</button>
+          <button type="button" class="nav-item" data-tab="pricing">🏷 Pricing &amp; Tiers</button>
+          <button type="button" class="nav-item" data-tab="brand">🎨 Brand &amp; Header</button>
+          <button type="button" class="nav-item" data-tab="hero">✨ Hero &amp; Stats</button>
+          <button type="button" class="nav-item" data-tab="collection">📁 Included &amp; Folders</button>
+          <button type="button" class="nav-item" data-tab="benefits">💛 Benefits &amp; Compare</button>
+          <button type="button" class="nav-item" data-tab="reviews">💬 Reviews, Notice &amp; FAQ</button>
+          <button type="button" class="nav-item" data-tab="footer">📄 Final CTA &amp; Policies</button>
+          <button type="button" class="nav-item" data-tab="security">🔒 Security &amp; Backup</button>
+        </nav>
+      </aside>
+
+      <main class="main-pane" id="main-pane">
+        <!-- TAB 1: OVERVIEW -->
+        <section class="tab-panel is-active" data-panel="overview">
+          <div class="pane-header">
+            <h2>Store Overview</h2>
+            <p>Edit anything on your mycrochet.shop landing page and save — changes update your live site right away.</p>
+          </div>
+
+          <div class="kpi-grid" id="overview-kpis"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Quick Jump</h3>
+                <p>Hop directly to the section you want to update.</p>
+              </div>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="quick-link" data-jump="pricing"><div><strong>Pricing &amp; Checkout</strong><span>Edit bundle price, discount &amp; add pricing tiers</span></div><span>→</span></button>
+              <button type="button" class="quick-link" data-jump="hero"><div><strong>Hero Headline &amp; Images</strong><span>Update main headline, CTAs &amp; preview cards</span></div><span>→</span></button>
+              <button type="button" class="quick-link" data-jump="collection"><div><strong>Checklist &amp; Folders</strong><span>Add or edit included items &amp; category folders</span></div><span>→</span></button>
+              <button type="button" class="quick-link" data-jump="reviews"><div><strong>Reviews &amp; FAQ</strong><span>Replace placeholder reviews &amp; edit answers</span></div><span>→</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PRICING & TIERS -->
+        <section class="tab-panel" data-panel="pricing">
+          <div class="pane-header">
+            <h2>Pricing &amp; Checkout</h2>
+            <p>Control the main bundle price everywhere on the page and optionally add a multi-tier pricing section.</p>
+          </div>
+          <div id="mount-pricing"></div>
+        </section>
+
+        <!-- TAB 3: BRAND & HEADER -->
+        <section class="tab-panel" data-panel="brand">
+          <div class="pane-header">
+            <h2>Brand, Announcement &amp; Countdown</h2>
+            <p>Customize your store name, logo, tagline, announcement bar, support email, and optional timer.</p>
+          </div>
+          <div id="mount-brand"></div>
+        </section>
+
+        <!-- TAB 4: HERO & STATS -->
+        <section class="tab-panel" data-panel="hero">
+          <div class="pane-header">
+            <h2>Hero Section &amp; Stats Strip</h2>
+            <p>Update the headline, subheadline, buttons, trust row, stacked hero artwork, and animated stats.</p>
+          </div>
+          <div id="mount-hero"></div>
+        </section>
+
+        <!-- TAB 5: INCLUDED & FOLDERS -->
+        <section class="tab-panel" data-panel="collection">
+          <div class="pane-header">
+            <h2>Everything Included, Folders &amp; Gallery</h2>
+            <p>Manage the checklist items, hover-animated category folders, and sneak-peek image cards.</p>
+          </div>
+          <div id="mount-collection"></div>
+        </section>
+
+        <!-- TAB 6: BENEFITS & COMPARE -->
+        <section class="tab-panel" data-panel="benefits">
+          <div class="pane-header">
+            <h2>Mid-CTA, Audience, Benefits &amp; Comparison</h2>
+            <p>Edit the mid-page banner, Perfect For cards, Why Buy benefits, comparison table, and 3 steps.</p>
+          </div>
+          <div id="mount-benefits"></div>
+        </section>
+
+        <!-- TAB 7: REVIEWS, NOTICE & FAQ -->
+        <section class="tab-panel" data-panel="reviews">
+          <div class="pane-header">
+            <h2>Reviews, Digital Notice &amp; FAQ</h2>
+            <p>Replace placeholder reviews with real customer quotes, edit the digital-product notice, and manage FAQs.</p>
+          </div>
+          <div id="mount-reviews"></div>
+        </section>
+
+        <!-- TAB 8: FOOTER & POLICIES -->
+        <section class="tab-panel" data-panel="footer">
+          <div class="pane-header">
+            <h2>Final CTA, Footer &amp; Policies</h2>
+            <p>Customize your closing call-to-action, footer disclaimer, and Privacy / Terms / Refund / Contact dialogs.</p>
+          </div>
+          <div id="mount-footer"></div>
+        </section>
+
+        <!-- TAB 9: SECURITY & BACKUP -->
+        <section class="tab-panel" data-panel="security">
+          <div class="pane-header">
+            <h2>Security &amp; Backup</h2>
+            <p>Update your admin login credentials, export a JSON backup, import settings, or reset to defaults.</p>
+          </div>
+          <div id="mount-security"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="save-bar" id="save-bar">
+      <div class="save-status" id="save-status">All changes saved</div>
+      <div class="save-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="discard-btn" disabled>Discard</button>
+        <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Auth session token kept strictly in JS memory (never stored in localStorage)
+      let sessionToken = null;
+      let envManaged = false;
+      let currentUsername = "";
+      let isSetupMode = false;
+
+      let savedConfig = null;
+      let draftConfig = null;
+      let availableImages = [];
+      let isDirty = false;
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      function esc(val) {
+        return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        })[ch]);
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function showToast(msg, type = "success") {
+        const toast = $("#toast");
+        toast.textContent = msg;
+        toast.className = "toast is-open " + (type === "error" ? "is-error" : "is-success");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toast.classList.remove("is-open"); }, 2800);
+      }
+
+      function setDirty(flag) {
+        isDirty = flag;
+        const status = $("#save-status");
+        const saveBtn = $("#save-btn");
+        const discardBtn = $("#discard-btn");
+        if (flag) {
+          status.textContent = "Unsaved changes — click Save Changes to publish";
+          status.classList.add("is-dirty");
+          saveBtn.disabled = false;
+          discardBtn.disabled = false;
+        } else {
+          status.textContent = "All changes saved";
+          status.classList.remove("is-dirty");
+          saveBtn.disabled = true;
+          discardBtn.disabled = true;
+        }
+      }
+
+      async function api(url, opts = {}) {
+        const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+        if (sessionToken) headers["Authorization"] = "Bearer " + sessionToken;
+        const res = await fetch(url, Object.assign({}, opts, { headers }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Request failed (" + res.status + ")");
+        }
+        return data;
+      }
+
+      // =========================================================
+      // AUTH FLOW
+      // =========================================================
+      async function initAuthScreen() {
+        const errBox = $("#auth-error");
+        errBox.classList.remove("is-open");
+        try {
+          const status = await api("/api/admin/status");
+          envManaged = Boolean(status.envManaged);
+          isSetupMode = !status.configured;
+
+          if (isSetupMode) {
+            $("#auth-kicker").textContent = "First-Time Admin Setup";
+            $("#auth-title").textContent = "Create Your Admin Login";
+            $("#auth-sub").textContent = "Set a username and password for your mycrochet.shop Admin Studio. You can change them anytime in Security.";
+            $("#auth-tip").style.display = "block";
+            $("#auth-tip").textContent = "Tip: This one-time setup locks immediately after you save. You can choose a simple local login (for example, admin / admin) while testing and switch to a stronger password before sharing your store.";
+            $("#auth-confirm-wrap").style.display = "flex";
+            $("#auth-confirm").required = true;
+            $("#auth-submit").textContent = "Create Admin & Continue";
+            $("#auth-password").setAttribute("autocomplete", "new-password");
+          } else {
+            $("#auth-kicker").textContent = "Store Admin";
+            $("#auth-title").textContent = "Welcome Back";
+            $("#auth-sub").textContent = "Sign in to edit pricing, sections, folders, reviews, FAQs, and policies.";
+            $("#auth-tip").style.display = "none";
+            $("#auth-confirm-wrap").style.display = "none";
+            $("#auth-confirm").required = false;
+            $("#auth-submit").textContent = "Sign In";
+            $("#auth-password").setAttribute("autocomplete", "current-password");
+          }
+        } catch (err) {
+          errBox.textContent = "Could not connect to server: " + err.message;
+          errBox.classList.add("is-open");
+        }
+      }
+
+      $("#auth-pw-toggle").addEventListener("click", () => {
+        const pw = $("#auth-password");
+        const isHidden = pw.type === "password";
+        pw.type = isHidden ? "text" : "password";
+        $("#auth-pw-toggle").textContent = isHidden ? "Hide" : "Show";
+      });
+
+      $("#auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = $("#auth-error");
+        errBox.classList.remove("is-open");
+        const username = $("#auth-username").value.trim();
+        const password = $("#auth-password").value;
+        const confirm = $("#auth-confirm").value;
+
+        if (isSetupMode && password !== confirm) {
+          errBox.textContent = "Passwords do not match.";
+          errBox.classList.add("is-open");
+          return;
+        }
+
+        const btn = $("#auth-submit");
+        btn.disabled = true;
+        try {
+          const endpoint = isSetupMode ? "/api/admin/setup" : "/api/admin/login";
+          const res = await api(endpoint, {
+            method: "POST",
+            body: JSON.stringify({ username, password }),
+          });
+          sessionToken = res.token;
+          currentUsername = res.username;
+          envManaged = Boolean(res.envManaged);
+          await enterDashboard();
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.add("is-open");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function enterDashboard() {
+        const [me, cfg] = await Promise.all([
+          api("/api/admin/me"),
+          api("/api/site-config"),
+        ]);
+        currentUsername = me.username;
+        envManaged = Boolean(me.envManaged);
+        availableImages = Array.isArray(me.images) ? me.images : [];
+        savedConfig = clone(cfg);
+        draftConfig = clone(cfg);
+
+        $("#topbar-user").textContent = "· Signed in as " + currentUsername;
+        $("#auth-shell").style.display = "none";
+        $("#app-shell").classList.add("is-active");
+        setDirty(false);
+        renderAllTabs();
+      }
+
+      $("#logout-btn").addEventListener("click", async () => {
+        try { await api("/api/admin/logout", { method: "POST" }); } catch {}
+        sessionToken = null;
+        draftConfig = null;
+        savedConfig = null;
+        $("#app-shell").classList.remove("is-active");
+        $("#auth-shell").style.display = "flex";
+        $("#auth-password").value = "";
+        $("#auth-confirm").value = "";
+        await initAuthScreen();
+      });
+
+      // =========================================================
+      // TABS & MOBILE SIDEBAR
+      // =========================================================
+      function switchTab(tabId) {
+        $$(".nav-item").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tabId));
+        $$(".tab-panel").forEach((p) => p.classList.toggle("is-active", p.dataset.panel === tabId));
+        $("#sidebar").classList.remove("is-open");
+        $("#sidebar-toggle").setAttribute("aria-expanded", "false");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      $$("[data-jump]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.jump)));
+
+      $("#sidebar-toggle").addEventListener("click", () => {
+        const open = $("#sidebar").classList.toggle("is-open");
+        $("#sidebar-toggle").setAttribute("aria-expanded", String(open));
+      });
+
+      // =========================================================
+      // SAVE / DISCARD
+      // =========================================================
+      $("#save-btn").addEventListener("click", async () => {
+        const btn = $("#save-btn");
+        btn.disabled = true;
+        try {
+          const res = await api("/api/admin/site-config", {
+            method: "PUT",
+            body: JSON.stringify(draftConfig),
+          });
+          savedConfig = clone(res.config);
+          draftConfig = clone(res.config);
+          setDirty(false);
+          renderAllTabs();
+          showToast("Saved & published to live site!");
+        } catch (err) {
+          showToast(err.message, "error");
+          btn.disabled = false;
+        }
+      });
+
+      $("#discard-btn").addEventListener("click", () => {
+        draftConfig = clone(savedConfig);
+        setDirty(false);
+        renderAllTabs();
+        showToast("Unsaved edits discarded");
+      });
+
+      // Helper for image selector options
+      function imageOptionsHtml(selectedPath) {
+        const hasExact = availableImages.some((i) => i.path === selectedPath);
+        const list = hasExact ? availableImages : [{ path: selectedPath, label: "Custom: " + selectedPath }].concat(availableImages);
+        return list.map((img) => `<option value="${esc(img.path)}" ${img.path === selectedPath ? "selected" : ""}>${esc(img.label)}</option>`).join("");
+      }
+
+      // Safely set nested value by dot path
+      function getAt(obj, pathStr) {
+        return pathStr.split(".").reduce((acc, k) => (acc == null ? undefined : acc[k]), obj);
+      }
+      function setAt(obj, pathStr, value) {
+        const keys = pathStr.split(".");
+        let cur = obj;
+        for (let i = 0; i < keys.length - 1; i++) {
+          cur = cur[keys[i]];
+        }
+        cur[keys[keys.length - 1]] = value;
+      }
+
+      function bindPaths(rootEl) {
+        $$("[data-bind]", rootEl).forEach((el) => {
+          const p = el.dataset.bind;
+          el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+            let val;
+            if (el.type === "checkbox") val = el.checked;
+            else if (el.type === "number") val = Number(el.value);
+            else val = el.value;
+            setAt(draftConfig, p, val);
+            setDirty(true);
+            if (el.dataset.livePreview) {
+              const target = $(el.dataset.livePreview);
+              if (target) target.src = val;
+            }
+            if (el.dataset.rerender === "pricing") renderPricingPreview();
+            if (el.dataset.rerender === "overview") renderOverview();
+          });
+        });
+      }
+
+      // =========================================================
+      // RENDER ALL TABS
+      // =========================================================
+      function renderAllTabs() {
+        renderOverview();
+        renderPricingTab();
+        renderBrandTab();
+        renderHeroTab();
+        renderCollectionTab();
+        renderBenefitsTab();
+        renderReviewsTab();
+        renderFooterTab();
+        renderSecurityTab();
+      }
+
+      function renderOverview() {
+        const c = draftConfig;
+        $("#overview-kpis").innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Current Bundle Price</div><div class="kpi-value">${esc(c.currentPrice)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Crossed-Out Old Price</div><div class="kpi-value">${esc(c.oldPrice)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pricing Tiers Section</div><div class="kpi-value">${c.pricingSection.enabled ? c.pricingSection.tiers.length + " Active" : "Off"}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Checklist / Folders / FAQs</div><div class="kpi-value">${c.includedItems.length} / ${c.folders.length} / ${c.faqs.length}</div></div>
+        `;
+      }
+
+      // TAB 2: PRICING & MULTI-TIER PLANS
+      function renderPricingTab() {
+        const c = draftConfig;
+        const tiers = c.pricingSection.tiers;
+        const el = $("#mount-pricing");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Main Bundle Pricing</h3>
+                <p>Updates the Hero price box, Mid-page banner, Comparison table, Final CTA, and mobile sticky bar.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cfg-currentPrice">Current Price</label>
+                <input id="cfg-currentPrice" class="input" data-bind="currentPrice" data-rerender="overview" value="${esc(c.currentPrice)}" placeholder="$19" />
+              </div>
+              <div class="field">
+                <label for="cfg-oldPrice">Old Price (crossed out)</label>
+                <input id="cfg-oldPrice" class="input" data-bind="oldPrice" data-rerender="overview" value="${esc(c.oldPrice)}" placeholder="$99" />
+              </div>
+              <div class="field">
+                <label for="cfg-discountText">Discount Badge Text</label>
+                <input id="cfg-discountText" class="input" data-bind="discountText" value="${esc(c.discountText)}" placeholder="SAVE 80%" />
+              </div>
+              <div class="field">
+                <label for="cfg-currency">Currency Code (SEO)</label>
+                <select id="cfg-currency" class="select" data-bind="currency">
+                  ${["USD", "EUR", "GBP", "CAD", "AUD"].map((cur) => `<option value="${cur}" ${c.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="cfg-priceNote">Short Note Under Discount Badge</label>
+                <input id="cfg-priceNote" class="input" data-bind="priceNote" value="${esc(c.priceNote)}" />
+              </div>
+              <div class="field span-2">
+                <label for="cfg-checkoutUrl">Main Checkout URL (used on all Buy buttons)</label>
+                <input id="cfg-checkoutUrl" class="input" data-bind="checkoutUrl" value="${esc(c.checkoutUrl)}" placeholder="https://yourstore.com/checkout" />
+                <span class="hint">Supports https://, http://, or #anchor links.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Multi-Tier Pricing Section (Optional)</h3>
+                <p>Add up to 4 pricing plans (e.g. Starter Pack, Ultimate Mega Bundle, Business Edition) to show a side-by-side pricing grid on your page.</p>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" data-bind="pricingSection.enabled" data-rerender="overview" ${c.pricingSection.enabled ? "checked" : ""} />
+                Show on landing page
+              </label>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:16px;">
+              <div class="field"><label>Section Kicker</label><input class="input" data-bind="pricingSection.kicker" value="${esc(c.pricingSection.kicker)}" /></div>
+              <div class="field"><label>Section Title</label><input class="input" data-bind="pricingSection.title" value="${esc(c.pricingSection.title)}" /></div>
+              <div class="field span-2"><label>Section Subtitle</label><input class="input" data-bind="pricingSection.subtitle" value="${esc(c.pricingSection.subtitle)}" /></div>
+            </div>
+
+            <div class="repeat-list" id="tiers-list">
+              ${tiers.map((t, i) => `
+                <div class="repeat-row" data-tier-idx="${i}">
+                  <div class="repeat-row-head">
+                    <span class="repeat-row-title">Pricing Card #${i + 1}: ${esc(t.name)}</span>
+                    <div class="repeat-actions">
+                      <label class="checkbox-row" style="font-size:0.82rem;margin-right:8px;">
+                        <input type="checkbox" data-tier-field="highlighted" ${t.highlighted ? "checked" : ""} />
+                        Highlight
+                      </label>
+                      <button type="button" class="btn btn-danger btn-sm" data-del-tier="${i}">Remove</button>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field"><label>Plan Name</label><input class="input" data-tier-field="name" value="${esc(t.name)}" /></div>
+                    <div class="field"><label>Top Badge (optional)</label><input class="input" data-tier-field="badge" value="${esc(t.badge)}" placeholder="Best Value" /></div>
+                    <div class="field"><label>Price</label><input class="input" data-tier-field="price" value="${esc(t.price)}" placeholder="$19" /></div>
+                    <div class="field"><label>Old Price (crossed out)</label><input class="input" data-tier-field="oldPrice" value="${esc(t.oldPrice)}" placeholder="$99" /></div>
+                    <div class="field span-2"><label>Short Description</label><input class="input" data-tier-field="description" value="${esc(t.description)}" /></div>
+                    <div class="field"><label>Button Label</label><input class="input" data-tier-field="buttonText" value="${esc(t.buttonText)}" /></div>
+                    <div class="field"><label>Checkout URL</label><input class="input" data-tier-field="checkoutUrl" value="${esc(t.checkoutUrl)}" placeholder="https://..." /></div>
+                    <div class="field span-2">
+                      <label>Features (one per line)</label>
+                      <textarea class="textarea" data-tier-field="features">${esc((t.features || []).join("\n"))}</textarea>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div style="margin-top:14px;">
+              <button type="button" class="btn btn-purple btn-sm" id="add-tier-btn" ${tiers.length >= 4 ? "disabled" : ""}>+ Add Pricing Card</button>
+            </div>
+
+            <div style="margin-top:20px;">
+              <strong style="font-size:0.86rem;color:var(--brown-muted);">Live Card Preview</strong>
+              <div class="tier-preview-grid" id="tier-preview-grid"></div>
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+        renderPricingPreview();
+
+        $$("[data-tier-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.tierIdx);
+          $$("[data-tier-field]", row).forEach((inp) => {
+            const field = inp.dataset.tierField;
+            inp.addEventListener(inp.type === "checkbox" ? "change" : "input", () => {
+              if (field === "highlighted") draftConfig.pricingSection.tiers[i].highlighted = inp.checked;
+              else if (field === "features") draftConfig.pricingSection.tiers[i].features = inp.value.split("\n").map((s) => s.trim()).filter(Boolean);
+              else draftConfig.pricingSection.tiers[i][field] = inp.value;
+              setDirty(true);
+              renderPricingPreview();
+            });
+          });
+        });
+
+        $$("[data-del-tier]", el).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            draftConfig.pricingSection.tiers.splice(Number(btn.dataset.delTier), 1);
+            setDirty(true);
+            renderPricingTab();
+          });
+        });
+
+        $("#add-tier-btn")?.addEventListener("click", () => {
+          if (draftConfig.pricingSection.tiers.length >= 4) return;
+          draftConfig.pricingSection.tiers.push({
+            id: "tier-" + Date.now(),
+            name: "New Bundle Plan",
+            badge: "",
+            price: "$XX",
+            oldPrice: "$XXX",
+            description: "Short description of what is included in this plan.",
+            features: ["Instant digital download", "Printable PDF files"],
+            buttonText: "Choose Plan",
+            checkoutUrl: draftConfig.checkoutUrl,
+            highlighted: false,
+          });
+          setDirty(true);
+          renderPricingTab();
+        });
+      }
+
+      function renderPricingPreview() {
+        const box = $("#tier-preview-grid");
+        if (!box) return;
+        box.innerHTML = draftConfig.pricingSection.tiers.map((t) => `
+          <div class="tier-preview-card ${t.highlighted ? "is-highlighted" : ""}">
+            ${t.badge ? `<span class="tier-badge-chip">${esc(t.badge)}</span>` : ""}
+            <h4>${esc(t.name)}</h4>
+            <div class="tier-price-big">${t.oldPrice ? `<span class="tier-price-old">${esc(t.oldPrice)}</span>` : ""}${esc(t.price)}</div>
+            <p style="font-size:0.84rem;color:var(--brown-soft);margin-bottom:8px;">${esc(t.description)}</p>
+            <div style="font-size:0.8rem;font-weight:800;color:var(--purple-ink);">${esc((t.features || []).length)} features • ${esc(t.buttonText)}</div>
+          </div>
+        `).join("");
+      }
+
+      // TAB 3: BRAND & HEADER
+      function renderBrandTab() {
+        const c = draftConfig;
+        const el = $("#mount-brand");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Brand Identity &amp; Top Bar</h3><p>Appears in the sticky header, announcement strip, and footer.</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Brand Name</label><input class="input" data-bind="brandName" value="${esc(c.brandName)}" /></div>
+              <div class="field"><label>Support Email</label><input class="input" type="email" data-bind="supportEmail" value="${esc(c.supportEmail)}" /></div>
+              <div class="field span-2"><label>Tagline</label><input class="input" data-bind="tagline" value="${esc(c.tagline)}" /></div>
+              <div class="field span-2"><label>Top Announcement Bar Text</label><input class="input" data-bind="announcementText" value="${esc(c.announcementText)}" /></div>
+              <div class="field span-2">
+                <label>Logo Image</label>
+                <select class="select" data-bind="logoPath" data-live-preview="#preview-logo">${imageOptionsHtml(c.logoPath)}</select>
+                <img id="preview-logo" class="img-thumb-preview is-logo" src="${esc(c.logoPath)}" alt="Logo preview" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Optional Evergreen Countdown Timer</h3><p>Off by default so you never display fake urgency unless desired.</p></div>
+              <label class="checkbox-row">
+                <input type="checkbox" data-bind="showCountdown" ${c.showCountdown ? "checked" : ""} />
+                Show countdown banner
+              </label>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Label Text</label><input class="input" data-bind="countdownLabel" value="${esc(c.countdownLabel)}" /></div>
+              <div class="field"><label>Duration (minutes)</label><input class="input" type="number" min="5" max="1440" data-bind="countdownMinutes" value="${esc(c.countdownMinutes)}" /></div>
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+      }
+
+      // TAB 4: HERO & STATS
+      function renderHeroTab() {
+        const c = draftConfig;
+        const h = c.hero;
+        const el = $("#mount-hero");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Hero Copy &amp; Buttons</h3></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Small Top Label</label><input class="input" data-bind="hero.bundleLabel" value="${esc(h.bundleLabel)}" /></div>
+              <div class="field"><label>Top Sub-Label</label><input class="input" data-bind="hero.bundleSublabel" value="${esc(h.bundleSublabel)}" /></div>
+              <div class="field"><label>Headline Highlight Word</label><input class="input" data-bind="hero.headlineHighlight" value="${esc(h.headlineHighlight)}" /></div>
+              <div class="field"><label>Headline Prefix (optional)</label><input class="input" data-bind="hero.headlinePrefix" value="${esc(h.headlinePrefix)}" /></div>
+              <div class="field span-2"><label>Headline Suffix</label><input class="input" data-bind="hero.headlineSuffix" value="${esc(h.headlineSuffix)}" /></div>
+              <div class="field span-2"><label>Subheadline</label><textarea class="textarea" data-bind="hero.subheadline">${esc(h.subheadline)}</textarea></div>
+              <div class="field"><label>Primary CTA Button</label><input class="input" data-bind="hero.primaryCta" value="${esc(h.primaryCta)}" /></div>
+              <div class="field"><label>Secondary Link Label</label><input class="input" data-bind="hero.secondaryCta" value="${esc(h.secondaryCta)}" /></div>
+              <div class="field"><label>Mockup Badge Text</label><input class="input" data-bind="hero.badgeText" value="${esc(h.badgeText)}" /></div>
+              <div class="field"><label>Mockup Caption Note</label><input class="input" data-bind="hero.captionNote" value="${esc(h.captionNote)}" /></div>
+              <div class="field span-2">
+                <label>Trust Badges (one per line, max 6)</label>
+                <textarea class="textarea" id="hero-trust-textarea">${esc(h.trustBadges.join("\n"))}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Hero Stacked Mockup Images</h3><p>Swap any of the 4 layered preview cards on the right side of the hero.</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Front Main Card</label><select class="select" data-bind="hero.frontImage" data-live-preview="#prev-hero-front">${imageOptionsHtml(h.frontImage)}</select><img id="prev-hero-front" class="img-thumb-preview" src="${esc(h.frontImage)}" alt="" /></div>
+              <div class="field"><label>Back Left Card</label><select class="select" data-bind="hero.leftImage" data-live-preview="#prev-hero-left">${imageOptionsHtml(h.leftImage)}</select><img id="prev-hero-left" class="img-thumb-preview" src="${esc(h.leftImage)}" alt="" /></div>
+              <div class="field"><label>Back Right Card</label><select class="select" data-bind="hero.rightImage" data-live-preview="#prev-hero-right">${imageOptionsHtml(h.rightImage)}</select><img id="prev-hero-right" class="img-thumb-preview" src="${esc(h.rightImage)}" alt="" /></div>
+              <div class="field"><label>Bottom Corner Peek</label><select class="select" data-bind="hero.peekImage" data-live-preview="#prev-hero-peek">${imageOptionsHtml(h.peekImage)}</select><img id="prev-hero-peek" class="img-thumb-preview" src="${esc(h.peekImage)}" alt="" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Stats Strip (4 Items)</h3><p>Leave Count Target blank for text-only labels like "All Levels" or "Lifetime".</p></div></div>
+            <div class="repeat-list">
+              ${c.stats.map((s, i) => `
+                <div class="repeat-row" data-stat-idx="${i}">
+                  <div class="form-grid">
+                    <div class="field"><label>Display Value</label><input class="input" data-stat-f="value" value="${esc(s.value)}" /></div>
+                    <div class="field"><label>Label</label><input class="input" data-stat-f="label" value="${esc(s.label)}" /></div>
+                    <div class="field"><label>Count-Up Target Number (optional)</label><input class="input" type="number" data-stat-f="countTarget" value="${s.countTarget ?? ""}" /></div>
+                    <div class="field"><label>Suffix (e.g. +)</label><input class="input" data-stat-f="suffix" value="${esc(s.suffix || "")}" /></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+
+        $("#hero-trust-textarea").addEventListener("input", (e) => {
+          draftConfig.hero.trustBadges = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 6);
+          setDirty(true);
+        });
+
+        $$("[data-stat-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.statIdx);
+          $$("[data-stat-f]", row).forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const f = inp.dataset.statF;
+              if (f === "countTarget") draftConfig.stats[i].countTarget = inp.value === "" ? null : Number(inp.value);
+              else draftConfig.stats[i][f] = inp.value;
+              setDirty(true);
+            });
+          });
+        });
+      }
+
+      // TAB 5: INCLUDED, FOLDERS & GALLERY
+      function renderCollectionTab() {
+        const c = draftConfig;
+        const el = $("#mount-collection");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Everything Included Checklist</h3><p>Edit section header and every checkmark item (one per line).</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Kicker</label><input class="input" data-bind="includedHeading.kicker" value="${esc(c.includedHeading.kicker)}" /></div>
+              <div class="field"><label>Title</label><input class="input" data-bind="includedHeading.title" value="${esc(c.includedHeading.title)}" /></div>
+              <div class="field span-2"><label>Subtitle</label><input class="input" data-bind="includedHeading.subtitle" value="${esc(c.includedHeading.subtitle)}" /></div>
+              <div class="field span-2">
+                <label>Checklist Items (one per line — ${c.includedItems.length} items)</label>
+                <textarea class="textarea" style="min-height:220px;" id="included-textarea">${esc(c.includedItems.join("\n"))}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Category Folder Cards</h3><p>Add, edit, or remove hover-animated folders.</p></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-folder-btn">+ Add Folder</button>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field"><label>Kicker</label><input class="input" data-bind="collectionHeading.kicker" value="${esc(c.collectionHeading.kicker)}" /></div>
+              <div class="field"><label>Title</label><input class="input" data-bind="collectionHeading.title" value="${esc(c.collectionHeading.title)}" /></div>
+              <div class="field span-2"><label>Subtitle</label><input class="input" data-bind="collectionHeading.subtitle" value="${esc(c.collectionHeading.subtitle)}" /></div>
+            </div>
+            <div class="repeat-list">
+              ${c.folders.map((f, i) => `
+                <div class="repeat-row" data-folder-idx="${i}">
+                  <div class="inline-row" style="flex-wrap:wrap;">
+                    <input class="input" style="max-width:70px;text-align:center;" data-folder-f="emoji" value="${esc(f.emoji)}" aria-label="Folder emoji" />
+                    <input class="input" style="min-width:160px;" data-folder-f="name" value="${esc(f.name)}" placeholder="Folder name" />
+                    <label class="checkbox-row" style="font-size:0.8rem;"><input type="checkbox" data-folder-f="isMore" ${f.isMore ? "checked" : ""} />Highlight</label>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-folder="${i}">Remove</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Sneak Peek Gallery Cards</h3><p>Clickable zoom preview cards showing your pattern collages.</p></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-gallery-btn">+ Add Card</button>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field"><label>Gallery Heading</label><input class="input" data-bind="galleryHeading.title" value="${esc(c.galleryHeading.title)}" /></div>
+              <div class="field"><label>Gallery Subtitle</label><input class="input" data-bind="galleryHeading.subtitle" value="${esc(c.galleryHeading.subtitle)}" /></div>
+            </div>
+            <div class="repeat-list">
+              ${c.gallery.map((g, i) => `
+                <div class="repeat-row" data-gallery-idx="${i}">
+                  <div class="repeat-row-head">
+                    <span class="repeat-row-title">Preview #${i + 1}: ${esc(g.title)}</span>
+                    <div class="repeat-actions">
+                      <label class="checkbox-row" style="font-size:0.8rem;margin-right:6px;"><input type="checkbox" data-gallery-f="cropBottom" ${g.cropBottom ? "checked" : ""} />Crop top banner</label>
+                      <button type="button" class="btn btn-danger btn-sm" data-del-gallery="${i}">Remove</button>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field"><label>Image</label><select class="select" data-gallery-f="image">${imageOptionsHtml(g.image)}</select></div>
+                    <div class="field"><label>Title</label><input class="input" data-gallery-f="title" value="${esc(g.title)}" /></div>
+                    <div class="field"><label>Short Caption</label><input class="input" data-gallery-f="shortLabel" value="${esc(g.shortLabel)}" /></div>
+                    <div class="field"><label>Lightbox Description</label><input class="input" data-gallery-f="desc" value="${esc(g.desc)}" /></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+
+        $("#included-textarea").addEventListener("input", (e) => {
+          draftConfig.includedItems = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean);
+          setDirty(true);
+        });
+
+        $$("[data-folder-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.folderIdx);
+          $$("[data-folder-f]", row).forEach((inp) => {
+            inp.addEventListener(inp.type === "checkbox" ? "change" : "input", () => {
+              const f = inp.dataset.folderF;
+              draftConfig.folders[i][f] = f === "isMore" ? inp.checked : inp.value;
+              setDirty(true);
+            });
+          });
+        });
+        $$("[data-del-folder]", el).forEach((b) => b.addEventListener("click", () => {
+          draftConfig.folders.splice(Number(b.dataset.delFolder), 1);
+          setDirty(true);
+          renderCollectionTab();
+        }));
+        $("#add-folder-btn").addEventListener("click", () => {
+          draftConfig.folders.push({ emoji: "📁", name: "New Category", isMore: false });
+          setDirty(true);
+          renderCollectionTab();
+        });
+
+        $$("[data-gallery-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.galleryIdx);
+          $$("[data-gallery-f]", row).forEach((inp) => {
+            inp.addEventListener(inp.type === "checkbox" ? "change" : "input", () => {
+              const f = inp.dataset.galleryF;
+              draftConfig.gallery[i][f] = f === "cropBottom" ? inp.checked : inp.value;
+              setDirty(true);
+            });
+          });
+        });
+        $$("[data-del-gallery]", el).forEach((b) => b.addEventListener("click", () => {
+          draftConfig.gallery.splice(Number(b.dataset.delGallery), 1);
+          setDirty(true);
+          renderCollectionTab();
+        }));
+        $("#add-gallery-btn").addEventListener("click", () => {
+          draftConfig.gallery.push({
+            image: availableImages[1]?.path || draftConfig.hero.frontImage,
+            title: "New Pack",
+            shortLabel: "Patterns Preview",
+            desc: "Describe what buyers see in this preview pack.",
+            cropBottom: false,
+          });
+          setDirty(true);
+          renderCollectionTab();
+        });
+      }
+
+      // TAB 6: BENEFITS, MID-CTA, PERFECT FOR, COMPARISON, STEPS
+      function renderBenefitsTab() {
+        const c = draftConfig;
+        const el = $("#mount-benefits");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Mid-Page CTA Banner</h3></div></div>
+            <div class="form-grid">
+              <div class="field span-2"><label>Headline</label><input class="input" data-bind="midCta.title" value="${esc(c.midCta.title)}" /></div>
+              <div class="field span-2"><label>Subtitle</label><textarea class="textarea" data-bind="midCta.subtitle">${esc(c.midCta.subtitle)}</textarea></div>
+              <div class="field"><label>Button Text</label><input class="input" data-bind="midCta.buttonText" value="${esc(c.midCta.buttonText)}" /></div>
+              <div class="field"><label>Small Note Below Button</label><input class="input" data-bind="midCta.note" value="${esc(c.midCta.note)}" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Perfect For Cards</h3></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-aud-btn">+ Add Card</button>
+            </div>
+            <div class="repeat-list">
+              ${c.perfectFor.map((a, i) => `
+                <div class="repeat-row" data-aud-idx="${i}">
+                  <div class="inline-row">
+                    <input class="input" style="max-width:70px;text-align:center;" data-aud-f="emoji" value="${esc(a.emoji)}" />
+                    <input class="input" data-aud-f="title" value="${esc(a.title)}" />
+                    <button type="button" class="btn btn-danger btn-sm" data-del-aud="${i}">Remove</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Why Buy This Bundle?</h3></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-ben-btn">+ Add Benefit</button>
+            </div>
+            <div class="repeat-list">
+              ${c.benefits.map((b, i) => `
+                <div class="repeat-row" data-ben-idx="${i}">
+                  <div class="repeat-row-head"><span class="repeat-row-title">Benefit #${i + 1}</span><button type="button" class="btn btn-danger btn-sm" data-del-ben="${i}">Remove</button></div>
+                  <div class="form-grid">
+                    <div class="field span-2"><label>Title</label><input class="input" data-ben-f="title" value="${esc(b.title)}" /></div>
+                    <div class="field span-2"><label>Description</label><textarea class="textarea" data-ben-f="desc">${esc(b.desc)}</textarea></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Value Comparison Table</h3></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Left Column Title</label><input class="input" data-bind="comparison.leftTitle" value="${esc(c.comparison.leftTitle)}" /></div>
+              <div class="field"><label>Left Price Prefix Label</label><input class="input" data-bind="comparison.leftPriceLabel" value="${esc(c.comparison.leftPriceLabel)}" /></div>
+              <div class="field span-2"><label>Left Column Points (one per line)</label><textarea class="textarea" id="cmp-left-ta">${esc(c.comparison.leftItems.join("\n"))}</textarea></div>
+              <div class="field"><label>Right Column Title</label><input class="input" data-bind="comparison.rightTitle" value="${esc(c.comparison.rightTitle)}" /></div>
+              <div class="field"><label>Right Button Label</label><input class="input" data-bind="comparison.rightButtonText" value="${esc(c.comparison.rightButtonText)}" /></div>
+              <div class="field span-2"><label>Right Column Points (one per line)</label><textarea class="textarea" id="cmp-right-ta">${esc(c.comparison.rightItems.join("\n"))}</textarea></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>How It Works (3 Steps)</h3></div></div>
+            <div class="repeat-list">
+              ${c.steps.map((s, i) => `
+                <div class="repeat-row" data-step-idx="${i}">
+                  <div class="form-grid">
+                    <div class="field span-2"><label>Step ${i + 1} Title</label><input class="input" data-step-f="title" value="${esc(s.title)}" /></div>
+                    <div class="field span-2"><label>Step ${i + 1} Description</label><input class="input" data-step-f="desc" value="${esc(s.desc)}" /></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+
+        $("#cmp-left-ta").addEventListener("input", (e) => { draftConfig.comparison.leftItems = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean); setDirty(true); });
+        $("#cmp-right-ta").addEventListener("input", (e) => { draftConfig.comparison.rightItems = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean); setDirty(true); });
+
+        $$("[data-aud-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.audIdx);
+          $$("[data-aud-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.perfectFor[i][inp.dataset.audF] = inp.value; setDirty(true); }));
+        });
+        $$("[data-del-aud]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.perfectFor.splice(Number(b.dataset.delAud), 1); setDirty(true); renderBenefitsTab(); }));
+        $("#add-aud-btn").addEventListener("click", () => { draftConfig.perfectFor.push({ emoji: "🧶", title: "Craft Lovers" }); setDirty(true); renderBenefitsTab(); });
+
+        $$("[data-ben-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.benIdx);
+          $$("[data-ben-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.benefits[i][inp.dataset.benF] = inp.value; setDirty(true); }));
+        });
+        $$("[data-del-ben]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.benefits.splice(Number(b.dataset.delBen), 1); setDirty(true); renderBenefitsTab(); }));
+        $("#add-ben-btn").addEventListener("click", () => { draftConfig.benefits.push({ title: "New Benefit", desc: "Explain why buyers love this." }); setDirty(true); renderBenefitsTab(); });
+
+        $$("[data-step-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.stepIdx);
+          $$("[data-step-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.steps[i][inp.dataset.stepF] = inp.value; setDirty(true); }));
+        });
+      }
+
+      // TAB 7: REVIEWS, IMPORTANT NOTICE & FAQ
+      function renderReviewsTab() {
+        const c = draftConfig;
+        const el = $("#mount-reviews");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Customer Reviews / Testimonials</h3><p>Replace placeholders with genuine customer feedback only.</p></div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <label class="checkbox-row" style="font-size:0.84rem;"><input type="checkbox" data-bind="showReviewsPlaceholderNotice" ${c.showReviewsPlaceholderNotice ? "checked" : ""} />Show placeholder notice</label>
+                <button type="button" class="btn btn-purple btn-sm" id="add-rev-btn">+ Add Review</button>
+              </div>
+            </div>
+            <div class="repeat-list">
+              ${c.testimonials.map((t, i) => `
+                <div class="repeat-row" data-rev-idx="${i}">
+                  <div class="repeat-row-head"><span class="repeat-row-title">Review #${i + 1}</span><button type="button" class="btn btn-danger btn-sm" data-del-rev="${i}">Remove</button></div>
+                  <div class="form-grid">
+                    <div class="field span-2"><label>Quote</label><textarea class="textarea" data-rev-f="quote">${esc(t.quote)}</textarea></div>
+                    <div class="field"><label>Customer Name</label><input class="input" data-rev-f="name" value="${esc(t.name)}" /></div>
+                    <div class="field"><label>Label / Role</label><input class="input" data-rev-f="meta" value="${esc(t.meta)}" /></div>
+                    <div class="field"><label>Avatar Initials (2 letters)</label><input class="input" maxlength="4" data-rev-f="initials" value="${esc(t.initials)}" /></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>IMPORTANT Digital Product Notice</h3></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Badge Text</label><input class="input" data-bind="importantNotice.badge" value="${esc(c.importantNotice.badge)}" /></div>
+              <div class="field"><label>Title</label><input class="input" data-bind="importantNotice.title" value="${esc(c.importantNotice.title)}" /></div>
+              <div class="field span-2"><label>Highlighted Lead Line</label><input class="input" data-bind="importantNotice.lead" value="${esc(c.importantNotice.lead)}" /></div>
+              <div class="field span-2"><label>Body Copy</label><textarea class="textarea" data-bind="importantNotice.body">${esc(c.importantNotice.body)}</textarea></div>
+              <div class="field"><label>Notice Artwork</label><select class="select" data-bind="importantNotice.image">${imageOptionsHtml(c.importantNotice.image)}</select></div>
+              <div class="field"><label>Bullet Points (one per line)</label><textarea class="textarea" id="notice-pts-ta">${esc(c.importantNotice.points.join("\n"))}</textarea></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>FAQ Accordion (${c.faqs.length} questions)</h3></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-faq-btn">+ Add FAQ</button>
+            </div>
+            <div class="repeat-list">
+              ${c.faqs.map((f, i) => `
+                <div class="repeat-row" data-faq-idx="${i}">
+                  <div class="repeat-row-head">
+                    <span class="repeat-row-title">Q${i + 1}: ${esc(f.question)}</span>
+                    <div class="repeat-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" data-move-faq="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-move-faq="${i}:1" ${i === c.faqs.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-del-faq="${i}">Remove</button>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field span-2"><label>Question</label><input class="input" data-faq-f="question" value="${esc(f.question)}" /></div>
+                    <div class="field span-2"><label>Answer</label><textarea class="textarea" data-faq-f="answer">${esc(f.answer)}</textarea></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+
+        $("#notice-pts-ta").addEventListener("input", (e) => { draftConfig.importantNotice.points = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean); setDirty(true); });
+
+        $$("[data-rev-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.revIdx);
+          $$("[data-rev-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.testimonials[i][inp.dataset.revF] = inp.value; setDirty(true); }));
+        });
+        $$("[data-del-rev]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.testimonials.splice(Number(b.dataset.delRev), 1); setDirty(true); renderReviewsTab(); }));
+        $("#add-rev-btn").addEventListener("click", () => { draftConfig.testimonials.push({ quote: "[Your real review here]", name: "[Customer name]", meta: "Verified buyer", initials: "CN" }); setDirty(true); renderReviewsTab(); });
+
+        $$("[data-faq-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.faqIdx);
+          $$("[data-faq-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.faqs[i][inp.dataset.faqF] = inp.value; setDirty(true); }));
+        });
+        $$("[data-del-faq]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.faqs.splice(Number(b.dataset.delFaq), 1); setDirty(true); renderReviewsTab(); }));
+        $$("[data-move-faq]", el).forEach((b) => b.addEventListener("click", () => {
+          const [idxStr, dirStr] = b.dataset.moveFaq.split(":");
+          const idx = Number(idxStr);
+          const swap = idx + Number(dirStr);
+          if (swap < 0 || swap >= draftConfig.faqs.length) return;
+          const tmp = draftConfig.faqs[idx];
+          draftConfig.faqs[idx] = draftConfig.faqs[swap];
+          draftConfig.faqs[swap] = tmp;
+          setDirty(true);
+          renderReviewsTab();
+        }));
+        $("#add-faq-btn").addEventListener("click", () => { draftConfig.faqs.push({ question: "New question?", answer: "Clear helpful answer here." }); setDirty(true); renderReviewsTab(); });
+      }
+
+      // TAB 8: FINAL CTA, FOOTER & POLICIES
+      function renderFooterTab() {
+        const c = draftConfig;
+        const p = c.footer.policies;
+        const el = $("#mount-footer");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Final Call to Action</h3></div></div>
+            <div class="form-grid">
+              <div class="field span-2"><label>Headline</label><input class="input" data-bind="finalCta.title" value="${esc(c.finalCta.title)}" /></div>
+              <div class="field span-2"><label>Subtitle</label><textarea class="textarea" data-bind="finalCta.subtitle">${esc(c.finalCta.subtitle)}</textarea></div>
+              <div class="field"><label>Button Text</label><input class="input" data-bind="finalCta.buttonText" value="${esc(c.finalCta.buttonText)}" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Footer Disclaimer &amp; Policy Popups</h3><p>Add an optional URL to link directly to an external policy page, or edit the popup text.</p></div></div>
+            <div class="form-grid">
+              <div class="field span-2"><label>Digital Product Disclaimer</label><textarea class="textarea" data-bind="footer.disclaimer">${esc(c.footer.disclaimer)}</textarea></div>
+              ${["privacy", "terms", "refund", "contact"].map((key) => `
+                <div class="field span-2" style="padding-top:10px;border-top:1px dashed var(--border);">
+                  <label style="color:var(--purple-ink);font-size:0.94rem;">${key.charAt(0).toUpperCase() + key.slice(1)} Policy</label>
+                </div>
+                <div class="field"><label>Title</label><input class="input" data-bind="footer.policies.${key}.title" value="${esc(p[key].title)}" /></div>
+                <div class="field"><label>External URL (optional)</label><input class="input" data-bind="footer.policies.${key}.url" value="${esc(p[key].url || "")}" placeholder="Leave blank for popup" /></div>
+                <div class="field span-2"><label>Popup Body Text</label><textarea class="textarea" data-bind="footer.policies.${key}.body">${esc(p[key].body)}</textarea></div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        bindPaths(el);
+      }
+
+      // TAB 9: SECURITY & BACKUP
+      function renderSecurityTab() {
+        const el = $("#mount-security");
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head"><div><h3>Change Admin Username &amp; Password</h3><p>${envManaged ? "Credentials are currently managed via server environment variables (ADMIN_USERNAME / ADMIN_PASSWORD)." : "Passwords are hashed securely on the server with scrypt."}</p></div></div>
+            ${envManaged ? `<p style="color:var(--brown-soft);font-weight:700;">Update ADMIN_USERNAME and ADMIN_PASSWORD in your hosting Secrets panel to change them.</p>` : `
+              <form id="change-creds-form" class="form-grid">
+                <div class="field"><label for="cred-cur">Current Password</label><input id="cred-cur" class="input" type="password" required autocomplete="current-password" /></div>
+                <div class="field"><label for="cred-user">New Username</label><input id="cred-user" class="input" type="text" required minlength="3" maxlength="40" value="${esc(currentUsername)}" /></div>
+                <div class="field span-2"><label for="cred-new">New Password (min 6 characters)</label><input id="cred-new" class="input" type="password" required minlength="6" maxlength="128" autocomplete="new-password" /></div>
+                <div class="span-2"><button type="submit" class="btn btn-purple">Update Admin Login</button></div>
+              </form>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Backup, Import &amp; Reset</h3><p>Download your complete site configuration as JSON or restore a previous backup.</p></div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <button type="button" class="btn btn-ghost" id="export-json-btn">Export JSON Backup</button>
+              <label class="btn btn-ghost" style="cursor:pointer;">
+                Import JSON Backup
+                <input type="file" id="import-json-input" accept="application/json" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset Site to Defaults</button>
+            </div>
+          </div>
+        `;
+
+        $("#change-creds-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const res = await api("/api/admin/credentials", {
+              method: "POST",
+              body: JSON.stringify({
+                currentPassword: $("#cred-cur").value,
+                newUsername: $("#cred-user").value.trim(),
+                newPassword: $("#cred-new").value,
+              }),
+            });
+            sessionToken = res.token;
+            currentUsername = res.username;
+            $("#topbar-user").textContent = "· Signed in as " + currentUsername;
+            $("#cred-cur").value = "";
+            $("#cred-new").value = "";
+            showToast("Admin username & password updated!");
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        $("#export-json-btn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(draftConfig, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "mycrochet-shop-config.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Backup downloaded!");
+        });
+
+        $("#import-json-input").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              draftConfig = Object.assign(clone(draftConfig), parsed);
+              setDirty(true);
+              renderAllTabs();
+              showToast("Backup loaded — click Save Changes to publish");
+            } catch {
+              showToast("Invalid JSON file", "error");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        let resetArmed = false;
+        let resetTimer = null;
+        const resetBtn = $("#reset-defaults-btn");
+        resetBtn.addEventListener("click", async () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            resetBtn.textContent = "Click again to confirm reset";
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+              resetArmed = false;
+              resetBtn.textContent = "Reset Site to Defaults";
+            }, 5000);
+            return;
+          }
+          clearTimeout(resetTimer);
+          resetArmed = false;
+          resetBtn.textContent = "Reset Site to Defaults";
+          try {
+            const res = await api("/api/admin/site-config/reset", { method: "POST" });
+            savedConfig = clone(res.config);
+            draftConfig = clone(res.config);
+            setDirty(false);
+            renderAllTabs();
+            showToast("Site reset to defaults");
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+      }
+
+      // Warn on exit if unsaved edits remain
+      window.addEventListener("beforeunload", (e) => {
+        if (isDirty) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      initAuthScreen();
+    })();
+  </script>
+</body>
+</html>
