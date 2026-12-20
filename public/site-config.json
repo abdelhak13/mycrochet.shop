@@ -5,11 +5,11 @@
   "announcementText": "Instant Digital Download • Lifetime Access • 20,000+ Patterns",
   "supportEmail": "support@mycrochet.shop",
   "currency": "USD",
-  "currentPrice": "$XX",
-  "oldPrice": "$XXX",
-  "discountText": "SAVE XX%",
+  "currentPrice": "$39",
+  "oldPrice": "$129",
+  "discountText": "SAVE 70%",
   "priceNote": "20,000+ Patterns • One-Time Payment",
-  "checkoutUrl": "#CHECKOUT_LINK",
+  "checkoutUrl": "https://payment.mycrochet.shop/checkout/ch_MVD1-aXITHmXOM_4LdpbuQ",
   "showCountdown": false,
   "countdownMinutes": 45,
   "countdownLabel": "Bundle offer resets in",
@@ -371,15 +371,15 @@
           "Instant digital download"
         ],
         "buttonText": "Get Starter Pack",
-        "checkoutUrl": "#CHECKOUT_LINK",
+        "checkoutUrl": "https://payment.mycrochet.shop/checkout/ch_MVD1-aXITHmXOM_4LdpbuQ",
         "highlighted": false
       },
       {
         "id": "tier-mega",
         "name": "Ultimate Mega Bundle",
         "badge": "Best Value",
-        "price": "$XX",
-        "oldPrice": "$XXX",
+        "price": "$39",
+        "oldPrice": "$129",
         "description": "Our complete 20,000+ crochet PDF pattern library with every category folder included.",
         "features": [
           "20,000+ crochet PDF patterns",
@@ -389,7 +389,7 @@
           "Lifetime access & instant download"
         ],
         "buttonText": "Get Instant Access Now",
-        "checkoutUrl": "#CHECKOUT_LINK",
+        "checkoutUrl": "https://payment.mycrochet.shop/checkout/ch_MVD1-aXITHmXOM_4LdpbuQ",
         "highlighted": true
       }
     ]
