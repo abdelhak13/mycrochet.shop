@@ -3777,11 +3777,34 @@
         }
       }
 
-      // Fetch live site config managed via /admin (gracefully keeps inline defaults if unavailable)
-      fetch("/api/site-config", { cache: "no-store" })
-        .then(r => (r.ok ? r.json() : null))
-        .then(data => { if (data) applyRemoteConfig(data); })
-        .catch(() => { /* standalone fallback */ });
+      // Load live config from server (/api/site-config), or static /site-config.json on Netlify,
+      // plus any local browser preview override saved from /admin in static mode.
+      (async function loadSiteConfig() {
+        try {
+          const apiRes = await fetch("/api/site-config", { cache: "no-store" });
+          if (apiRes.ok) {
+            const data = await apiRes.json();
+            if (data) applyRemoteConfig(data);
+            return;
+          }
+        } catch (err) { /* fall through to static config */ }
+
+        try {
+          const staticRes = await fetch("/site-config.json", { cache: "no-store" });
+          if (staticRes.ok) {
+            const staticData = await staticRes.json();
+            if (staticData) applyRemoteConfig(staticData);
+          }
+        } catch (err) { /* keep inline defaults */ }
+
+        try {
+          const localOverride = localStorage.getItem("mycrochet_site_config_override");
+          if (localOverride) {
+            const parsed = JSON.parse(localOverride);
+            if (parsed && typeof parsed === "object") applyRemoteConfig(parsed);
+          }
+        } catch (err) { /* ignore malformed override */ }
+      })();
     })();
   </script>
 </body>

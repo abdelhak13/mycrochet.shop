@@ -923,49 +923,132 @@
         }
       }
 
+      const STATIC_AUTH_KEY = "mycrochet_static_admin_auth";
+      const STATIC_CFG_KEY = "mycrochet_site_config_override";
+      const STATIC_IMAGES = [
+        { path: "/assets/aistudio/mycrochetshop_a62812ea.png", label: "Brand Logo (Lavender Yarn Ball)" },
+        { path: "/assets/aistudio/image_d0b834ef.png", label: "Thousands of Crochet Patterns (Hero)" },
+        { path: "/assets/aistudio/image_6298eaf6.png", label: "Toy & Amigurumi Patterns" },
+        { path: "/assets/aistudio/image_decd2795.png", label: "Baby Patterns Collection" },
+        { path: "/assets/aistudio/image_11e48e41.png", label: "Sea Creatures Collection" },
+        { path: "/assets/aistudio/image_f0b8e12d.png", label: "Plants & Flowers Collection" },
+        { path: "/assets/aistudio/image_031266bd.png", label: "Bags, Scarves & Jackets" },
+        { path: "/assets/aistudio/image_d9e7fba5.png", label: "Vintage Crochet Projects" },
+        { path: "/assets/aistudio/image_5a13ebc2.png", label: "Vintage Fashion & Accessories" },
+        { path: "/assets/aistudio/image_164f7013.png", label: "Classic Category Index" },
+        { path: "/assets/aistudio/image_90232b93.png", label: "Personal Use / Notice Artwork" }
+      ];
+      let isStaticMode = false;
+
+      async function sha256Hex(text) {
+        const buf = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function randomSaltHex() {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        return Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function readStaticAuth() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STATIC_AUTH_KEY) || "null");
+          if (raw && typeof raw.username === "string" && typeof raw.salt === "string" && typeof raw.hash === "string") {
+            return raw;
+          }
+        } catch {}
+        return null;
+      }
+
+      async function fetchStaticDefaultConfig() {
+        const res = await fetch("/site-config.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Could not load site-config.json (" + res.status + ")");
+        return await res.json();
+      }
+
+      async function readStaticConfig() {
+        const base = await fetchStaticDefaultConfig();
+        try {
+          const raw = localStorage.getItem(STATIC_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return Object.assign({}, base, parsed);
+          }
+        } catch {}
+        return base;
+      }
+
+      function downloadSiteConfigJson(cfg, filename = "site-config.json") {
+        const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
       async function api(url, opts = {}) {
         const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
         if (sessionToken) headers["Authorization"] = "Bearer " + sessionToken;
         const res = await fetch(url, Object.assign({}, opts, { headers }));
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || "Request failed (" + res.status + ")");
+          const err = new Error(data.error || "Request failed (" + res.status + ")");
+          err.status = res.status;
+          throw err;
         }
         return data;
       }
 
       // =========================================================
-      // AUTH FLOW
+      // AUTH FLOW (Server mode + automatic Netlify static fallback)
       // =========================================================
+      function renderAuthLabels() {
+        if (isSetupMode) {
+          $("#auth-kicker").textContent = isStaticMode ? "Static Admin Setup (Browser Mode)" : "First-Time Admin Setup";
+          $("#auth-title").textContent = "Create Your Admin Login";
+          $("#auth-sub").textContent = "Set a username and password for your mycrochet.shop Admin Studio. You can change them anytime in Security.";
+          $("#auth-tip").style.display = "block";
+          $("#auth-tip").textContent = isStaticMode
+            ? "Static hosting detected (such as Netlify). Choose your local login (for example, admin / admin) to edit every section, preview changes instantly, and download site-config.json to publish live."
+            : "Tip: This one-time setup locks immediately after you save. You can choose a simple local login (for example, admin / admin) while testing and switch to a stronger password before sharing your store.";
+          $("#auth-confirm-wrap").style.display = "flex";
+          $("#auth-confirm").required = true;
+          $("#auth-submit").textContent = "Create Admin & Continue";
+          $("#auth-password").setAttribute("autocomplete", "new-password");
+        } else {
+          $("#auth-kicker").textContent = isStaticMode ? "Store Admin (Static Mode)" : "Store Admin";
+          $("#auth-title").textContent = "Welcome Back";
+          $("#auth-sub").textContent = "Sign in to edit pricing, sections, folders, reviews, FAQs, and policies.";
+          $("#auth-tip").style.display = "none";
+          $("#auth-confirm-wrap").style.display = "none";
+          $("#auth-confirm").required = false;
+          $("#auth-submit").textContent = "Sign In";
+          $("#auth-password").setAttribute("autocomplete", "current-password");
+        }
+      }
+
       async function initAuthScreen() {
         const errBox = $("#auth-error");
         errBox.classList.remove("is-open");
         try {
           const status = await api("/api/admin/status");
+          isStaticMode = false;
           envManaged = Boolean(status.envManaged);
           isSetupMode = !status.configured;
-
-          if (isSetupMode) {
-            $("#auth-kicker").textContent = "First-Time Admin Setup";
-            $("#auth-title").textContent = "Create Your Admin Login";
-            $("#auth-sub").textContent = "Set a username and password for your mycrochet.shop Admin Studio. You can change them anytime in Security.";
-            $("#auth-tip").style.display = "block";
-            $("#auth-tip").textContent = "Tip: This one-time setup locks immediately after you save. You can choose a simple local login (for example, admin / admin) while testing and switch to a stronger password before sharing your store.";
-            $("#auth-confirm-wrap").style.display = "flex";
-            $("#auth-confirm").required = true;
-            $("#auth-submit").textContent = "Create Admin & Continue";
-            $("#auth-password").setAttribute("autocomplete", "new-password");
-          } else {
-            $("#auth-kicker").textContent = "Store Admin";
-            $("#auth-title").textContent = "Welcome Back";
-            $("#auth-sub").textContent = "Sign in to edit pricing, sections, folders, reviews, FAQs, and policies.";
-            $("#auth-tip").style.display = "none";
-            $("#auth-confirm-wrap").style.display = "none";
-            $("#auth-confirm").required = false;
-            $("#auth-submit").textContent = "Sign In";
-            $("#auth-password").setAttribute("autocomplete", "current-password");
-          }
+          renderAuthLabels();
         } catch (err) {
+          // Graceful fallback for static hosts (Netlify, GitHub Pages, etc.) where /api/* returns 404
+          if (err && (err.status === 404 || err.status === 405 || err.name === "TypeError")) {
+            isStaticMode = true;
+            envManaged = false;
+            isSetupMode = !readStaticAuth();
+            renderAuthLabels();
+            return;
+          }
           errBox.textContent = "Could not connect to server: " + err.message;
           errBox.classList.add("is-open");
         }
@@ -995,6 +1078,30 @@
         const btn = $("#auth-submit");
         btn.disabled = true;
         try {
+          if (isStaticMode) {
+            if (isSetupMode) {
+              if (username.length < 3 || password.length < 4) {
+                throw new Error("Username must be at least 3 chars and password at least 4 chars.");
+              }
+              const salt = randomSaltHex();
+              const hash = await sha256Hex(salt + ":" + password);
+              localStorage.setItem(STATIC_AUTH_KEY, JSON.stringify({ username, salt, hash }));
+              currentUsername = username;
+              sessionToken = "static-session";
+            } else {
+              const stored = readStaticAuth();
+              if (!stored) throw new Error("Admin login not found in this browser.");
+              const hash = await sha256Hex(stored.salt + ":" + password);
+              if (username !== stored.username || hash !== stored.hash) {
+                throw new Error("Invalid username or password.");
+              }
+              currentUsername = stored.username;
+              sessionToken = "static-session";
+            }
+            await enterDashboard();
+            return;
+          }
+
           const endpoint = isSetupMode ? "/api/admin/setup" : "/api/admin/login";
           const res = await api(endpoint, {
             method: "POST",
@@ -1012,26 +1119,62 @@
         }
       });
 
-      async function enterDashboard() {
-        const [me, cfg] = await Promise.all([
-          api("/api/admin/me"),
-          api("/api/site-config"),
-        ]);
-        currentUsername = me.username;
-        envManaged = Boolean(me.envManaged);
-        availableImages = Array.isArray(me.images) ? me.images : [];
-        savedConfig = clone(cfg);
-        draftConfig = clone(cfg);
+      function ensureStaticBanner() {
+        let banner = $("#static-mode-banner");
+        if (!isStaticMode) {
+          if (banner) banner.remove();
+          return;
+        }
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "static-mode-banner";
+          banner.className = "card";
+          banner.style.cssText = "background:var(--lavender-soft);border:1.5px dashed var(--lavender);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;";
+          banner.innerHTML = `
+            <div style="max-width:680px;">
+              <strong style="color:var(--purple-ink);font-family:var(--font-display);font-size:1rem;">Static Hosting Mode (Netlify)</strong>
+              <p style="font-size:0.86rem;color:var(--brown-soft);margin-top:2px;">Saved edits preview live right away in this browser. To publish updates for all visitors, download <strong>site-config.json</strong> and replace <code>public/site-config.json</code> (or upload it to your site root).</p>
+            </div>
+            <button type="button" class="btn btn-purple btn-sm" id="banner-download-json">Download site-config.json</button>
+          `;
+          $("#main-pane").prepend(banner);
+          $("#banner-download-json").addEventListener("click", () => {
+            downloadSiteConfigJson(draftConfig, "site-config.json");
+            showToast("Downloaded site-config.json!");
+          });
+        }
+      }
 
-        $("#topbar-user").textContent = "· Signed in as " + currentUsername;
+      async function enterDashboard() {
+        if (isStaticMode) {
+          const cfg = await readStaticConfig();
+          availableImages = STATIC_IMAGES;
+          savedConfig = clone(cfg);
+          draftConfig = clone(cfg);
+        } else {
+          const [me, cfg] = await Promise.all([
+            api("/api/admin/me"),
+            api("/api/site-config"),
+          ]);
+          currentUsername = me.username;
+          envManaged = Boolean(me.envManaged);
+          availableImages = Array.isArray(me.images) ? me.images : [];
+          savedConfig = clone(cfg);
+          draftConfig = clone(cfg);
+        }
+
+        $("#topbar-user").textContent = "· Signed in as " + currentUsername + (isStaticMode ? " (Static)" : "");
         $("#auth-shell").style.display = "none";
         $("#app-shell").classList.add("is-active");
+        ensureStaticBanner();
         setDirty(false);
         renderAllTabs();
       }
 
       $("#logout-btn").addEventListener("click", async () => {
-        try { await api("/api/admin/logout", { method: "POST" }); } catch {}
+        if (!isStaticMode) {
+          try { await api("/api/admin/logout", { method: "POST" }); } catch {}
+        }
         sessionToken = null;
         draftConfig = null;
         savedConfig = null;
@@ -1068,6 +1211,14 @@
         const btn = $("#save-btn");
         btn.disabled = true;
         try {
+          if (isStaticMode) {
+            localStorage.setItem(STATIC_CFG_KEY, JSON.stringify(draftConfig));
+            savedConfig = clone(draftConfig);
+            setDirty(false);
+            renderAllTabs();
+            showToast("Saved locally! Download site-config.json to publish to all visitors.");
+            return;
+          }
           const res = await api("/api/admin/site-config", {
             method: "PUT",
             body: JSON.stringify(draftConfig),
@@ -1814,6 +1965,23 @@
         $("#change-creds-form")?.addEventListener("submit", async (e) => {
           e.preventDefault();
           try {
+            if (isStaticMode) {
+              const stored = readStaticAuth();
+              if (!stored) throw new Error("No local admin account found.");
+              const curHash = await sha256Hex(stored.salt + ":" + $("#cred-cur").value);
+              if (curHash !== stored.hash) throw new Error("Current password is incorrect.");
+              const newUsername = $("#cred-user").value.trim();
+              const newPassword = $("#cred-new").value;
+              const salt = randomSaltHex();
+              const hash = await sha256Hex(salt + ":" + newPassword);
+              localStorage.setItem(STATIC_AUTH_KEY, JSON.stringify({ username: newUsername, salt, hash }));
+              currentUsername = newUsername;
+              $("#topbar-user").textContent = "· Signed in as " + currentUsername + " (Static)";
+              $("#cred-cur").value = "";
+              $("#cred-new").value = "";
+              showToast("Local admin login updated!");
+              return;
+            }
             const res = await api("/api/admin/credentials", {
               method: "POST",
               body: JSON.stringify({
@@ -1834,14 +2002,8 @@
         });
 
         $("#export-json-btn").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify(draftConfig, null, 2)], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "mycrochet-shop-config.json";
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast("Backup downloaded!");
+          downloadSiteConfigJson(draftConfig, "site-config.json");
+          showToast("Downloaded site-config.json!");
         });
 
         $("#import-json-input").addEventListener("change", (e) => {
@@ -1881,6 +2043,16 @@
           resetArmed = false;
           resetBtn.textContent = "Reset Site to Defaults";
           try {
+            if (isStaticMode) {
+              localStorage.removeItem(STATIC_CFG_KEY);
+              const base = await fetchStaticDefaultConfig();
+              savedConfig = clone(base);
+              draftConfig = clone(base);
+              setDirty(false);
+              renderAllTabs();
+              showToast("Site reset to defaults");
+              return;
+            }
             const res = await api("/api/admin/site-config/reset", { method: "POST" });
             savedConfig = clone(res.config);
             draftConfig = clone(res.config);
