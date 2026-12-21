@@ -718,13 +718,13 @@
     }
     @media (min-width: 640px) {
       .shot-row-grid {
-        grid-template-columns: 140px 1fr;
+        grid-template-columns: 220px 1fr;
       }
     }
     .shot-thumb-box {
       width: 100%;
-      aspect-ratio: 4 / 5;
-      background: #faf8fc;
+      aspect-ratio: 16 / 10;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
@@ -1983,10 +1983,9 @@
                     </div>
                     <div class="shot-row-grid">
                       <div class="shot-thumb-box">
-                        ${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.caption || "Review screenshot " + (i + 1))}" />` : `<span style="font-size:0.78rem;color:var(--brown-muted);text-align:center;">No image yet</span>`}
+                        ${s.image ? `<img src="${esc(s.image)}" alt="Review screenshot ${i + 1}" />` : `<span style="font-size:0.78rem;color:var(--brown-muted);text-align:center;">No image yet</span>`}
                       </div>
                       <div class="form-grid">
-                        <div class="field span-2"><label>Caption / Alt Text (optional)</label><input class="input" data-shot-f="caption" value="${esc(s.caption || "")}" placeholder="e.g. Review from Etsy buyer" /></div>
                         ${isData ? `<div class="field span-2"><label>Stored Image</label><div style="font-size:0.82rem;color:var(--brown-muted);padding:8px 10px;background:#faf8fc;border:1px solid var(--border);border-radius:10px;">Embedded screenshot (${kb} KB) — ready for Cloudflare Pages export. Click <strong>Replace</strong> to swap.</div></div>` : `<div class="field span-2"><label>Image URL or Path</label><input class="input" data-shot-f="image" value="${esc(s.image || "")}" placeholder="https://... or /assets/..." /></div>`}
                       </div>
                     </div>

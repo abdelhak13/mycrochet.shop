@@ -1674,17 +1674,15 @@
       flex: 0 0 100%;
       position: relative;
       border: 1px solid #E9E5EF;
-      padding: 10px;
+      padding: 6px;
       background: var(--white);
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       cursor: pointer;
-      text-align: center;
       box-shadow: 0 8px 24px rgba(45, 28, 18, 0.08);
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .review-shot-card:hover,
@@ -1695,9 +1693,9 @@
     }
     .review-shot-frame {
       width: 100%;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 16 / 10;
       border-radius: 12px;
-      background: #FAF8FC;
+      background: var(--white);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1713,19 +1711,7 @@
     }
     .review-shot-card:hover .review-shot-frame img,
     .review-shot-card:focus-visible .review-shot-frame img {
-      transform: scale(1.025);
-    }
-    .review-shot-caption {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--brown-soft);
-      line-height: 1.35;
-      padding: 0 6px 4px;
-    }
-    .review-shot-card:hover .result-card-zoom,
-    .review-shot-card:focus-visible .result-card-zoom {
-      opacity: 1;
-      transform: translateY(0);
+      transform: scale(1.02);
     }
     .social-toast {
       position: fixed;
@@ -3744,18 +3730,13 @@
         if (reviewsCarouselWrap) reviewsCarouselWrap.style.display = list.length > 0 ? "block" : "none";
         if (!reviewsTrack) return;
 
-        const zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
         reviewsTrack.innerHTML = list.map((item, idx) => {
           const imgSrc = escapeHtml(safeImageUrl(item.image));
-          const capRaw = String(item.caption || "").trim();
-          const altText = escapeHtml(capRaw || `Customer review screenshot ${idx + 1}`);
-          const capText = escapeHtml(capRaw);
-          return `<button type="button" class="review-shot-card" data-lightbox="${imgSrc}" data-title="${altText}" data-desc="${capText ? "Customer review screenshot" : ""}">
+          const altText = `Customer review screenshot ${idx + 1}`;
+          return `<button type="button" class="review-shot-card" data-lightbox="${imgSrc}" data-title="" data-desc="" aria-label="View review screenshot ${idx + 1}">
             <span class="review-shot-frame">
               <img src="${imgSrc}" alt="${altText}" loading="lazy" decoding="async" />
-              <span class="result-card-zoom" aria-hidden="true">${zoomIcon}</span>
             </span>
-            ${capText ? `<span class="review-shot-caption">${capText}</span>` : ""}
           </button>`;
         }).join("");
         if (typeof bindLightboxButtons === "function") bindLightboxButtons();
