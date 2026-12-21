@@ -265,12 +265,25 @@ function sanitizeSiteConfig(input: unknown): SiteConfig {
       })).filter((s: any) => s.title.length > 0)
     : d.steps;
 
+  const results = Array.isArray(src.results)
+    ? src.results.slice(0, 18).map((r: any) => ({
+        category: cleanStr(r?.category, "General", 60),
+        title: cleanStr(r?.title, "Finished Project", 100),
+        caption: cleanStr(r?.caption, "", 200),
+        image: cleanUrl(r?.image, d.results[0].image),
+      })).filter((r: any) => r.title.length > 0 && r.image.length > 0)
+    : d.results;
+
   const testimonials = Array.isArray(src.testimonials)
     ? src.testimonials.slice(0, 12).map((t: any) => ({
         quote: cleanStr(t?.quote, "", 420),
         name: cleanStr(t?.name, "[Customer name]", 80),
         meta: cleanStr(t?.meta, "", 80),
         initials: cleanStr(t?.initials, "CN", 4),
+        avatarUrl: t?.avatarUrl ? cleanUrl(t.avatarUrl, "") : "",
+        timeAgo: cleanStr(t?.timeAgo, "", 32),
+        likes: cleanStr(t?.likes, "", 24),
+        comments: cleanStr(t?.comments, "", 32),
       })).filter((t: any) => t.quote.length > 0)
     : d.testimonials;
 
@@ -404,6 +417,13 @@ function sanitizeSiteConfig(input: unknown): SiteConfig {
       subtitle: cleanStr(src.pricingSection?.subtitle, d.pricingSection.subtitle, 260),
       tiers: tiers.length > 0 ? tiers : d.pricingSection.tiers,
     },
+
+    resultsHeading: {
+      kicker: cleanStr(src.resultsHeading?.kicker, d.resultsHeading.kicker, 80),
+      title: cleanStr(src.resultsHeading?.title, d.resultsHeading.title, 120),
+      subtitle: cleanStr(src.resultsHeading?.subtitle, d.resultsHeading.subtitle, 260),
+    },
+    results: results.length > 0 ? results : d.results,
 
     reviewsHeading: {
       kicker: cleanStr(src.reviewsHeading?.kicker, d.reviewsHeading.kicker, 80),

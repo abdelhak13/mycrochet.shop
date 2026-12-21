@@ -1376,10 +1376,204 @@
     }
 
     /* =========================================================
-       12. SOCIAL PROOF (CLEARLY MARKED PLACEHOLDERS — NO FAKE REVIEWS)
+       11B. RESULTS AFTER USING THIS BUNDLE (PORTRAIT CAROUSEL)
+       ========================================================= */
+    .results-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 28px;
+      max-width: 900px;
+    }
+    .results-filter-btn {
+      border: 1.5px solid var(--border-soft);
+      background: var(--white);
+      color: var(--brown-soft);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+    .results-filter-btn:hover {
+      border-color: var(--lavender);
+      color: var(--purple-ink);
+      background: var(--lavender-soft);
+    }
+    .results-filter-btn.is-active {
+      background: var(--purple-deep);
+      border-color: var(--purple-deep);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(122, 79, 163, 0.25);
+    }
+    .results-carousel-wrap {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .results-viewport {
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 4px 2px 10px;
+    }
+    .results-track {
+      display: flex;
+      gap: 18px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .result-card {
+      flex: 0 0 100%;
+      position: relative;
+      border: 0;
+      padding: 0;
+      background: var(--cream);
+      border-radius: 18px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(74, 42, 26, 0.12);
+      display: block;
+    }
+    .result-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .result-card:hover img,
+    .result-card:focus-visible img {
+      transform: scale(1.045);
+    }
+    .result-card-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(38, 20, 12, 0.88) 0%,
+        rgba(38, 20, 12, 0.45) 32%,
+        rgba(38, 20, 12, 0) 60%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px;
+      color: var(--white);
+      pointer-events: none;
+    }
+    .result-card-cat {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FDE7B2;
+      margin-bottom: 4px;
+    }
+    .result-card-title {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .result-card-caption {
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: rgba(255, 248, 238, 0.92);
+    }
+    .result-card-zoom {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--brown);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .result-card-zoom svg {
+      width: 16px;
+      height: 16px;
+    }
+    .result-card:hover .result-card-zoom,
+    .result-card:focus-visible .result-card-zoom {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .results-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      background: rgba(45, 34, 28, 0.68);
+      color: var(--white);
+      backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      transition: background-color 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+    }
+    .results-nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    .results-nav-btn:hover:not(:disabled) {
+      background: var(--purple-deep);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .results-nav-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+    .results-nav-prev { left: 10px; }
+    .results-nav-next { right: 10px; }
+    .results-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .results-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: var(--lavender-light);
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .results-dot.is-active {
+      width: 22px;
+      background: var(--purple-deep);
+    }
+
+    /* =========================================================
+       12. SOCIAL PROOF POST CARDS (MATCHING REFERENCE SCREENSHOT)
        ========================================================= */
     .placeholder-notice {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto 28px;
       padding: 12px 18px;
       background: var(--lavender-soft);
@@ -1396,33 +1590,37 @@
     .testimonials-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 20px;
     }
-    .testimonial-card {
+    .social-post-card {
       background: var(--white);
-      border: 1.5px dashed var(--pink);
-      border-radius: var(--radius-lg);
-      padding: 26px 24px;
-      box-shadow: var(--shadow-xs);
+      border: 1px solid #EBE7F2;
+      border-radius: 14px;
+      padding: 18px 18px 10px;
+      box-shadow: 0 4px 18px rgba(74, 42, 26, 0.055);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .testimonial-quote {
-      font-size: 1.02rem;
-      color: var(--brown-soft);
-      font-style: italic;
-      line-height: 1.6;
+    .social-post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(74, 42, 26, 0.09);
     }
-    .testimonial-author {
+    .social-post-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-soft);
+      justify-content: space-between;
+      gap: 10px;
     }
-    .author-avatar {
+    .social-post-author {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .social-avatar {
       width: 42px;
       height: 42px;
       border-radius: 50%;
@@ -1432,19 +1630,151 @@
       align-items: center;
       justify-content: center;
       font-family: var(--font-display);
+      font-size: 0.94rem;
       font-weight: 700;
+      overflow: hidden;
       flex-shrink: 0;
+      border: 1.5px solid #E2D4F4;
     }
-    .author-name {
-      font-family: var(--font-display);
-      font-size: 0.98rem;
-      color: var(--brown);
+    .social-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
-    .author-note {
+    .social-author-info {
+      min-width: 0;
+    }
+    .social-author-name {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #1D1D22;
+      line-height: 1.25;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .social-author-time {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6E6A75;
+      display: block;
+      margin-top: 1px;
+    }
+    .social-post-dots {
+      color: #6E6A75;
+      font-size: 1.15rem;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      padding: 4px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .social-post-quote {
+      font-size: 0.96rem;
+      color: #2B242D;
+      line-height: 1.55;
+      font-weight: 600;
+      flex: 1;
+    }
+    .social-post-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 22px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5C5763;
+      padding-top: 2px;
+    }
+    .social-reactions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reaction-stack {
+      display: inline-flex;
+      align-items: center;
+    }
+    .reaction-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--white);
+      margin-left: -4px;
+      color: var(--white);
+    }
+    .reaction-dot:first-child { margin-left: 0; }
+    .reaction-dot.r-like { background: #1877F2; }
+    .reaction-dot.r-love { background: #F33E58; }
+    .reaction-dot.r-care { background: #F5A623; }
+    .reaction-dot svg {
+      width: 10px;
+      height: 10px;
+    }
+    .social-post-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid #ECE8F2;
+      padding-top: 6px;
+      gap: 4px;
+    }
+    .social-action-btn {
+      border: 0;
+      background: transparent;
+      color: #595461;
+      font-family: var(--font-body);
       font-size: 0.82rem;
       font-weight: 700;
-      color: var(--brown-muted);
+      padding: 7px 6px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .social-action-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .social-action-btn:hover {
+      background: #F5F1FA;
+      color: var(--purple-deep);
+    }
+    .social-action-btn.is-liked {
+      color: #1877F2;
+      background: #EEF5FF;
+    }
+    .social-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--brown);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(45, 22, 12, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .social-toast.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
     .slider-controls {
       display: flex;
@@ -1462,11 +1792,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
       transition: background-color 0.18s ease, border-color 0.18s ease;
     }
     .slider-btn:hover {
       background: var(--lavender-light);
       border-color: var(--lavender);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .results-track,
+      .result-card img,
+      .social-post-card {
+        transition: none;
+      }
     }
 
     /* =========================================================
@@ -1923,12 +2261,25 @@
       .steps-grid {
         grid-template-columns: repeat(3, 1fr);
       }
+      .result-card {
+        flex: 0 0 calc((100% - 18px) / 2);
+      }
       .testimonials-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
       .slider-controls {
         display: none;
       }
+    }
+    @media (min-width: 1024px) {
+      .result-card {
+        flex: 0 0 calc((100% - 36px) / 3);
+      }
+      .testimonials-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .results-nav-prev { left: -18px; }
+      .results-nav-next { right: -18px; }
     }
 
     @media (min-width: 768px) {
@@ -2709,18 +3060,46 @@
     </section>
 
     <!-- =========================================================
+         11B. RESULTS AFTER USING THIS BUNDLE (PORTRAIT CAROUSEL)
+         ========================================================= -->
+    <section class="section section-soft" id="results">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" id="results-kicker">Finished Projects Showcase</span>
+          <h2 id="results-title">Results After Using This Bundle</h2>
+          <p id="results-subtitle">Browse finished crochet inspiration by category — made from cozy patterns ready to download and print.</p>
+        </div>
+
+        <div class="results-filter-bar reveal" id="results-filter-bar" role="tablist" aria-label="Filter results by category"></div>
+
+        <div class="results-carousel-wrap reveal">
+          <button type="button" class="results-nav-btn results-nav-prev" id="results-prev" aria-label="Previous result photos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="results-viewport" id="results-viewport">
+            <div class="results-track" id="results-track"></div>
+          </div>
+          <button type="button" class="results-nav-btn results-nav-next" id="results-next" aria-label="Next result photos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="results-dots" id="results-dots" aria-label="Carousel pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
          12. SOCIAL PROOF (CLEARLY MARKED PLACEHOLDERS — NO FAKE REVIEWS)
          ========================================================= -->
     <section class="section section-white" id="reviews">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-kicker">Customer Notes</span>
-          <h2>What Makers Say About the Bundle</h2>
-          <p>Add verified customer feedback here as buyers download and enjoy their patterns.</p>
+          <span class="section-kicker" id="reviews-kicker">Community Social Proof</span>
+          <h2 id="reviews-title">What Makers Say About the Bundle</h2>
+          <p id="reviews-subtitle">Add your real social posts and buyer comments directly in Admin Studio.</p>
         </div>
 
         <div class="placeholder-notice reveal">
-          Placeholder section — replace these cards inside the <strong>CONFIG.testimonials</strong> list with your real buyer reviews before launching.
+          Placeholder section — replace these social-post cards inside <strong>Admin Studio → Reviews</strong> or <strong>CONFIG.testimonials</strong> with your real buyer reviews before launching.
         </div>
 
         <div class="testimonials-wrap reveal">
@@ -2734,6 +3113,7 @@
         </div>
       </div>
     </section>
+    <div class="social-toast" id="social-toast" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
          13. BONUS / TRUST BOX — IMPORTANT 100% DIGITAL NOTICE
@@ -3077,25 +3457,117 @@
       showCountdown: false,
       countdownMinutes: 45,
 
+      // Finished project result showcase by category
+      resultsHeading: {
+        kicker: "Finished Projects Showcase",
+        title: "Results After Using This Bundle",
+        subtitle: "Browse finished crochet inspiration by category — made from cozy patterns ready to download and print."
+      },
+      results: [
+        {
+          category: "Amigurumi & Toys",
+          title: "Teddy Bear & Cream Bunny",
+          caption: "Soft plush gifts stitched from the Animals & Bunny folders",
+          image: "/src/assets/images/result_amigurumi_toys_1797811340700.jpg"
+        },
+        {
+          category: "Sea Creatures",
+          title: "Smiling Whale & Peach Octopus",
+          caption: "Cute ocean plushies from the Sea Creatures collection",
+          image: "/src/assets/images/result_sea_creatures_1797811338462.jpg"
+        },
+        {
+          category: "Baby Crochet",
+          title: "Floral Blanket, Booties & Rattle",
+          caption: "Heirloom baby shower sets from the Baby Patterns folder",
+          image: "/src/assets/images/result_baby_patterns_1797811340919.jpg"
+        },
+        {
+          category: "Plants & Flowers",
+          title: "Potted Sunflowers & Succulents",
+          caption: "Everlasting home decor from the Flowers & Plants pack",
+          image: "/src/assets/images/result_plants_flowers_1797811342200.jpg"
+        },
+        {
+          category: "Bags & Wearables",
+          title: "Granny Cardigan & Sunflower Tote",
+          caption: "Statement pieces from the Bags, Scarves & Jackets folder",
+          image: "/src/assets/images/result_bags_wearables_1797811340154.jpg"
+        },
+        {
+          category: "Dolls & Vintage",
+          title: "Floral Apron Doll & Lace Coasters",
+          caption: "Classic keepsakes from the Dolls & Vintage collections",
+          image: "/src/assets/images/result_dolls_vintage_1797811342542.jpg"
+        }
+      ],
+
       // Replace these clearly marked placeholders with real customer reviews only
+      reviewsHeading: {
+        kicker: "Community Social Proof",
+        title: "What Makers Say About the Bundle",
+        subtitle: "Add your real social posts and buyer comments directly in Admin Studio."
+      },
       testimonials: [
         {
-          quote: "[Your real review here — add a short quote from a genuine customer about how they use the pattern bundle.]",
+          quote: "[Your real review here — add a genuine comment about how easy the folders are to browse and start crocheting.]",
           name: "[Customer name]",
-          meta: "Verified buyer placeholder",
-          initials: "CN"
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
         },
         {
-          quote: "[Your real review here — share feedback on the organized folders, printable PDFs, or favorite pattern categories.]",
+          quote: "[Your real review here — share a customer post about their finished amigurumi toys or handmade gifts.]",
           name: "[Customer name]",
-          meta: "Verified buyer placeholder",
-          initials: "CN"
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
         },
         {
-          quote: "[Your real review here — include an authentic comment about handmade gifts, baby items, or amigurumi projects.]",
+          quote: "[Your real review here — highlight a genuine maker talking about printing PDFs or relaxing evening projects.]",
           name: "[Customer name]",
-          meta: "Verified buyer placeholder",
-          initials: "CN"
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
+        },
+        {
+          quote: "[Your real review here — paste a real message from a happy crocheter exploring baby patterns or blankets.]",
+          name: "[Customer name]",
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
+        },
+        {
+          quote: "[Your real review here — add authentic feedback about beginner-friendly projects or stitch variety.]",
+          name: "[Customer name]",
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
+        },
+        {
+          quote: "[Your real review here — share a real quote about favorite categories like bags, flowers, or seasonal decor.]",
+          name: "[Customer name]",
+          meta: "Placeholder card",
+          initials: "CN",
+          avatarUrl: "",
+          timeAgo: "[Date]",
+          likes: "",
+          comments: ""
         }
       ],
 
@@ -3162,29 +3634,215 @@
         }
       }
 
-      // 2. Render clearly marked placeholder testimonials
+      // 2A. Render Results After Using This Bundle portrait carousel
+      const resultsFilterBar = document.getElementById("results-filter-bar");
+      const resultsTrack = document.getElementById("results-track");
+      const resultsPrevBtn = document.getElementById("results-prev");
+      const resultsNextBtn = document.getElementById("results-next");
+      const resultsDots = document.getElementById("results-dots");
+      let activeResultCategory = "All";
+      let resultSlideIndex = 0;
+
+      function getVisibleResultsCount() {
+        if (window.innerWidth >= 1024) return 3;
+        if (window.innerWidth >= 640) return 2;
+        return 1;
+      }
+
+      function getFilteredResults() {
+        const list = Array.isArray(CONFIG.results) ? CONFIG.results : [];
+        if (activeResultCategory === "All") return list;
+        return list.filter(r => r.category === activeResultCategory);
+      }
+
+      function updateResultsSlide() {
+        if (!resultsTrack) return;
+        const filtered = getFilteredResults();
+        const visible = getVisibleResultsCount();
+        const maxIndex = Math.max(0, filtered.length - visible);
+        if (resultSlideIndex > maxIndex) resultSlideIndex = maxIndex;
+        if (resultSlideIndex < 0) resultSlideIndex = 0;
+
+        const firstCard = resultsTrack.querySelector(".result-card");
+        if (firstCard) {
+          const gap = 18;
+          const step = firstCard.getBoundingClientRect().width + gap;
+          resultsTrack.style.transform = `translateX(${-resultSlideIndex * step}px)`;
+        } else {
+          resultsTrack.style.transform = "translateX(0px)";
+        }
+
+        if (resultsPrevBtn) resultsPrevBtn.disabled = resultSlideIndex <= 0;
+        if (resultsNextBtn) resultsNextBtn.disabled = resultSlideIndex >= maxIndex;
+
+        if (resultsDots) {
+          const dotCount = maxIndex + 1;
+          resultsDots.style.display = dotCount > 1 ? "flex" : "none";
+          resultsDots.innerHTML = Array.from({ length: dotCount }, (_, idx) =>
+            `<button type="button" class="results-dot${idx === resultSlideIndex ? " is-active" : ""}" data-result-dot="${idx}" aria-label="Show result slide ${idx + 1}"></button>`
+          ).join("");
+          resultsDots.querySelectorAll("[data-result-dot]").forEach(dot => {
+            dot.addEventListener("click", () => {
+              resultSlideIndex = Number(dot.getAttribute("data-result-dot")) || 0;
+              updateResultsSlide();
+            });
+          });
+        }
+      }
+
+      function renderResults() {
+        const list = Array.isArray(CONFIG.results) ? CONFIG.results : [];
+        if (resultsFilterBar) {
+          const cats = ["All", ...new Set(list.map(r => r.category).filter(Boolean))];
+          if (!cats.includes(activeResultCategory)) activeResultCategory = "All";
+          resultsFilterBar.innerHTML = cats.map(cat =>
+            `<button type="button" role="tab" aria-selected="${cat === activeResultCategory ? "true" : "false"}" class="results-filter-btn${cat === activeResultCategory ? " is-active" : ""}" data-result-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+          ).join("");
+          resultsFilterBar.querySelectorAll("[data-result-cat]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              activeResultCategory = btn.getAttribute("data-result-cat") || "All";
+              resultSlideIndex = 0;
+              renderResults();
+            });
+          });
+        }
+        if (resultsTrack) {
+          const filtered = getFilteredResults();
+          const zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+          resultsTrack.innerHTML = filtered.map(item => {
+            const imgSrc = escapeHtml(safeUrl(item.image) || "/src/assets/images/result_amigurumi_toys_1797811340700.jpg");
+            const titleText = escapeHtml(item.title || "");
+            const catText = escapeHtml(item.category || "");
+            const capText = escapeHtml(item.caption || "");
+            return `<button type="button" class="result-card" data-lightbox="${imgSrc}" data-title="${catText}: ${titleText}" data-desc="${capText}">
+              <img src="${imgSrc}" alt="${catText} — ${titleText}" loading="lazy" decoding="async" />
+              <span class="result-card-zoom" aria-hidden="true">${zoomIcon}</span>
+              <span class="result-card-scrim">
+                <span class="result-card-cat">${catText}</span>
+                <span class="result-card-title">${titleText}</span>
+                ${capText ? `<span class="result-card-caption">${capText}</span>` : ""}
+              </span>
+            </button>`;
+          }).join("");
+          if (typeof bindLightboxButtons === "function") bindLightboxButtons();
+        }
+        requestAnimationFrame(updateResultsSlide);
+      }
+
+      if (resultsPrevBtn) {
+        resultsPrevBtn.addEventListener("click", () => {
+          resultSlideIndex = Math.max(0, resultSlideIndex - 1);
+          updateResultsSlide();
+        });
+      }
+      if (resultsNextBtn) {
+        resultsNextBtn.addEventListener("click", () => {
+          const filtered = getFilteredResults();
+          const maxIndex = Math.max(0, filtered.length - getVisibleResultsCount());
+          resultSlideIndex = Math.min(maxIndex, resultSlideIndex + 1);
+          updateResultsSlide();
+        });
+      }
+
+      // Toast feedback for interactive social buttons
+      const socialToast = document.getElementById("social-toast");
+      let toastTimer = null;
+      function showSocialToast(msg) {
+        if (!socialToast) return;
+        socialToast.textContent = msg;
+        socialToast.classList.add("is-open");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => socialToast.classList.remove("is-open"), 2400);
+      }
+
+      // 2B. Render social-proof post cards (clearly marked placeholders until edited in Admin)
       const testimonialsGrid = document.getElementById("testimonials-grid");
       let activeReviewIndex = 0;
 
+      const thumbSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+      const commentSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+      const shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+      const miniThumbSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10h4v11H2V10zm20 1.5c0-1.1-.9-2-2-2h-5.31l.82-3.92.03-.26c0-.41-.17-.79-.44-1.06L14.04 3 7.59 9.46C7.22 9.83 7 10.33 7 10.87V19c0 1.1.9 2 2 2h8.26c.83 0 1.54-.5 1.84-1.22l2.74-6.4c.09-.23.16-.47.16-.72v-1.16z"/></svg>';
+      const miniHeartSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      const miniSmileSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/><path d="M12 18c2.7 0 4.9-1.8 5.4-4.2H6.6C7.1 16.2 9.3 18 12 18z"/></svg>';
+
       function renderTestimonials() {
         if (!testimonialsGrid) return;
-        testimonialsGrid.innerHTML = CONFIG.testimonials.map((item, idx) => (
-          `<article class="testimonial-card" data-review-idx="${idx}">
-            <p class="testimonial-quote">"${escapeHtml(item.quote)}"</p>
-            <div class="testimonial-author">
-              <span class="author-avatar" aria-hidden="true">${escapeHtml(item.initials || "CN")}</span>
-              <div>
-                <span class="author-name">${escapeHtml(item.name)}</span>
-                <span class="author-note">${escapeHtml(item.meta)}</span>
+        const list = Array.isArray(CONFIG.testimonials) ? CONFIG.testimonials : [];
+        testimonialsGrid.innerHTML = list.map((item, idx) => {
+          const avatarSrc = safeUrl(item.avatarUrl || "");
+          const avatarInner = avatarSrc
+            ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(item.name || "Customer")}" loading="lazy" decoding="async" />`
+            : escapeHtml(item.initials || "CN");
+          const subLine = [item.timeAgo, item.meta].filter(Boolean).join(" • ");
+          const hasLikes = typeof item.likes === "string" && item.likes.trim() !== "";
+          const hasComments = typeof item.comments === "string" && item.comments.trim() !== "";
+          const quoteText = String(item.quote || "").trim();
+          const formattedQuote = quoteText.startsWith("“") || quoteText.startsWith('"') ? quoteText : `"${quoteText}"`;
+          return `<article class="social-post-card" data-review-idx="${idx}">
+            <div class="social-post-head">
+              <div class="social-post-author">
+                <span class="social-avatar" aria-hidden="true">${avatarInner}</span>
+                <div class="social-author-info">
+                  <span class="social-author-name">${escapeHtml(item.name || "[Customer name]")}</span>
+                  ${subLine ? `<span class="social-author-time">${escapeHtml(subLine)}</span>` : ""}
+                </div>
               </div>
+              <span class="social-post-dots" aria-hidden="true">•••</span>
             </div>
-          </article>`
-        )).join("");
+            <p class="social-post-quote">${escapeHtml(formattedQuote)}</p>
+            <div class="social-post-stats">
+              <span class="social-reactions">
+                <span class="reaction-stack" aria-hidden="true">
+                  <span class="reaction-dot r-like">${miniThumbSvg}</span>
+                  <span class="reaction-dot r-love">${miniHeartSvg}</span>
+                  <span class="reaction-dot r-care">${miniSmileSvg}</span>
+                </span>
+                ${hasLikes ? `<span>${escapeHtml(item.likes.trim())}</span>` : ""}
+              </span>
+              ${hasComments ? `<span>${escapeHtml(item.comments.trim())}</span>` : ""}
+            </div>
+            <div class="social-post-actions">
+              <button type="button" class="social-action-btn" data-social-action="like" aria-pressed="false">${thumbSvg}<span>Like</span></button>
+              <button type="button" class="social-action-btn" data-social-action="comment">${commentSvg}<span>Comment</span></button>
+              <button type="button" class="social-action-btn" data-social-action="share">${shareSvg}<span>Share</span></button>
+            </div>
+          </article>`;
+        }).join("");
+
+        testimonialsGrid.querySelectorAll("[data-social-action='like']").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const next = !btn.classList.contains("is-liked");
+            btn.classList.toggle("is-liked", next);
+            btn.setAttribute("aria-pressed", String(next));
+            btn.querySelector("span").textContent = next ? "Liked" : "Like";
+          });
+        });
+        testimonialsGrid.querySelectorAll("[data-social-action='comment']").forEach(btn => {
+          btn.addEventListener("click", () => {
+            showSocialToast("Have feedback? Email us anytime at " + CONFIG.supportEmail);
+          });
+        });
+        testimonialsGrid.querySelectorAll("[data-social-action='share']").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(window.location.href);
+                showSocialToast("Bundle link copied to clipboard!");
+              } else {
+                showSocialToast("Share this page: " + window.location.host);
+              }
+            } catch (err) {
+              showSocialToast("Share this page: " + window.location.host);
+            }
+          });
+        });
+
         updateMobileReviewView();
       }
 
       function updateMobileReviewView() {
-        const cards = testimonialsGrid ? testimonialsGrid.querySelectorAll(".testimonial-card") : [];
+        const cards = testimonialsGrid ? testimonialsGrid.querySelectorAll(".social-post-card") : [];
         const isMobile = window.innerWidth < 640;
         cards.forEach((card, idx) => {
           card.style.display = (!isMobile || idx === activeReviewIndex) ? "flex" : "none";
@@ -3197,19 +3855,25 @@
         })[m]);
       }
 
+      renderResults();
       renderTestimonials();
-      window.addEventListener("resize", updateMobileReviewView);
+      window.addEventListener("resize", () => {
+        updateMobileReviewView();
+        updateResultsSlide();
+      });
 
       const prevBtn = document.getElementById("review-prev");
       const nextBtn = document.getElementById("review-next");
       if (prevBtn) {
         prevBtn.addEventListener("click", () => {
+          if (!CONFIG.testimonials.length) return;
           activeReviewIndex = (activeReviewIndex - 1 + CONFIG.testimonials.length) % CONFIG.testimonials.length;
           updateMobileReviewView();
         });
       }
       if (nextBtn) {
         nextBtn.addEventListener("click", () => {
+          if (!CONFIG.testimonials.length) return;
           activeReviewIndex = (activeReviewIndex + 1) % CONFIG.testimonials.length;
           updateMobileReviewView();
         });
@@ -3521,6 +4185,9 @@
         CONFIG.supportEmail = cfg.supportEmail || CONFIG.supportEmail;
         CONFIG.logoPath = safeUrl(cfg.logoPath) || CONFIG.logoPath;
         if (cfg.footer && cfg.footer.policies) CONFIG.policies = cfg.footer.policies;
+        if (cfg.resultsHeading) CONFIG.resultsHeading = cfg.resultsHeading;
+        if (Array.isArray(cfg.results)) CONFIG.results = cfg.results;
+        if (cfg.reviewsHeading) CONFIG.reviewsHeading = cfg.reviewsHeading;
         if (Array.isArray(cfg.testimonials)) CONFIG.testimonials = cfg.testimonials;
 
         document.querySelectorAll("[data-price-current]").forEach(el => { el.textContent = CONFIG.currentPrice; });
@@ -3723,7 +4390,26 @@
           }
         }
 
-        // Reviews & placeholder notice
+        // Results After Using This Bundle section
+        if (cfg.resultsHeading) {
+          const rk = document.getElementById("results-kicker");
+          const rt = document.getElementById("results-title");
+          const rs = document.getElementById("results-subtitle");
+          if (rk && cfg.resultsHeading.kicker) rk.textContent = cfg.resultsHeading.kicker;
+          if (rt && cfg.resultsHeading.title) rt.textContent = cfg.resultsHeading.title;
+          if (rs && cfg.resultsHeading.subtitle) rs.textContent = cfg.resultsHeading.subtitle;
+        }
+        renderResults();
+
+        // Reviews heading & placeholder notice
+        if (cfg.reviewsHeading) {
+          const vk = document.getElementById("reviews-kicker");
+          const vt = document.getElementById("reviews-title");
+          const vs = document.getElementById("reviews-subtitle");
+          if (vk && cfg.reviewsHeading.kicker) vk.textContent = cfg.reviewsHeading.kicker;
+          if (vt && cfg.reviewsHeading.title) vt.textContent = cfg.reviewsHeading.title;
+          if (vs && cfg.reviewsHeading.subtitle) vs.textContent = cfg.reviewsHeading.subtitle;
+        }
         const noticeEl = document.querySelector(".placeholder-notice");
         if (noticeEl && typeof cfg.showReviewsPlaceholderNotice === "boolean") {
           noticeEl.style.display = cfg.showReviewsPlaceholderNotice ? "block" : "none";

@@ -40,6 +40,17 @@ export interface TestimonialItem {
   name: string;
   meta: string;
   initials: string;
+  avatarUrl?: string;
+  timeAgo?: string;
+  likes?: string;
+  comments?: string;
+}
+
+export interface ResultItem {
+  category: string;
+  title: string;
+  caption: string;
+  image: string;
 }
 
 export interface FaqItem {
@@ -144,6 +155,9 @@ export interface SiteConfig {
     tiers: PricingTier[];
   };
 
+  resultsHeading: { kicker: string; title: string; subtitle: string };
+  results: ResultItem[];
+
   reviewsHeading: { kicker: string; title: string; subtitle: string };
   showReviewsPlaceholderNotice: boolean;
   testimonials: TestimonialItem[];
@@ -189,6 +203,12 @@ export const AVAILABLE_IMAGES: { path: string; label: string }[] = [
   { path: "/assets/aistudio/image_5a13ebc2.png", label: "Vintage Fashion & Accessories" },
   { path: "/assets/aistudio/image_164f7013.png", label: "Classic Category Index" },
   { path: "/assets/aistudio/image_90232b93.png", label: "Personal Use / Notice Artwork" },
+  { path: "/src/assets/images/result_amigurumi_toys_1797811340700.jpg", label: "Result: Amigurumi & Toys" },
+  { path: "/src/assets/images/result_sea_creatures_1797811338462.jpg", label: "Result: Sea Creatures" },
+  { path: "/src/assets/images/result_baby_patterns_1797811340919.jpg", label: "Result: Baby Crochet" },
+  { path: "/src/assets/images/result_plants_flowers_1797811342200.jpg", label: "Result: Plants & Flowers" },
+  { path: "/src/assets/images/result_bags_wearables_1797811340154.jpg", label: "Result: Bags & Wearables" },
+  { path: "/src/assets/images/result_dolls_vintage_1797811342542.jpg", label: "Result: Dolls & Vintage" },
 ];
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -497,30 +517,116 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     ],
   },
 
+  resultsHeading: {
+    kicker: "Finished Projects Showcase",
+    title: "Results After Using This Bundle",
+    subtitle: "Browse finished crochet inspiration by category — made from cozy patterns ready to download and print.",
+  },
+  results: [
+    {
+      category: "Amigurumi & Toys",
+      title: "Teddy Bear & Cream Bunny",
+      caption: "Soft plush gifts stitched from the Animals & Bunny folders",
+      image: "/src/assets/images/result_amigurumi_toys_1797811340700.jpg",
+    },
+    {
+      category: "Sea Creatures",
+      title: "Smiling Whale & Peach Octopus",
+      caption: "Cute ocean plushies from the Sea Creatures collection",
+      image: "/src/assets/images/result_sea_creatures_1797811338462.jpg",
+    },
+    {
+      category: "Baby Crochet",
+      title: "Floral Blanket, Booties & Rattle",
+      caption: "Heirloom baby shower sets from the Baby Patterns folder",
+      image: "/src/assets/images/result_baby_patterns_1797811340919.jpg",
+    },
+    {
+      category: "Plants & Flowers",
+      title: "Potted Sunflowers & Succulents",
+      caption: "Everlasting home decor from the Flowers & Plants pack",
+      image: "/src/assets/images/result_plants_flowers_1797811342200.jpg",
+    },
+    {
+      category: "Bags & Wearables",
+      title: "Granny Cardigan & Sunflower Tote",
+      caption: "Statement pieces from the Bags, Scarves & Jackets folder",
+      image: "/src/assets/images/result_bags_wearables_1797811340154.jpg",
+    },
+    {
+      category: "Dolls & Vintage",
+      title: "Floral Apron Doll & Lace Coasters",
+      caption: "Classic keepsakes from the Dolls & Vintage collections",
+      image: "/src/assets/images/result_dolls_vintage_1797811342542.jpg",
+    },
+  ],
+
   reviewsHeading: {
-    kicker: "Customer Notes",
+    kicker: "Community Social Proof",
     title: "What Makers Say About the Bundle",
-    subtitle: "Add verified customer feedback here as buyers download and enjoy their patterns.",
+    subtitle: "Add your real social posts and buyer comments directly in Admin Studio.",
   },
   showReviewsPlaceholderNotice: true,
   testimonials: [
     {
-      quote: "[Your real review here — add a short quote from a genuine customer about how they use the pattern bundle.]",
+      quote: "[Your real review here — add a genuine comment about how easy the folders are to browse and start crocheting.]",
       name: "[Customer name]",
-      meta: "Verified buyer placeholder",
+      meta: "Placeholder card",
       initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
     },
     {
-      quote: "[Your real review here — share feedback on the organized folders, printable PDFs, or favorite pattern categories.]",
+      quote: "[Your real review here — share a customer post about their finished amigurumi toys or handmade gifts.]",
       name: "[Customer name]",
-      meta: "Verified buyer placeholder",
+      meta: "Placeholder card",
       initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
     },
     {
-      quote: "[Your real review here — include an authentic comment about handmade gifts, baby items, or amigurumi projects.]",
+      quote: "[Your real review here — highlight a genuine maker talking about printing PDFs or relaxing evening projects.]",
       name: "[Customer name]",
-      meta: "Verified buyer placeholder",
+      meta: "Placeholder card",
       initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
+    },
+    {
+      quote: "[Your real review here — paste a real message from a happy crocheter exploring baby patterns or blankets.]",
+      name: "[Customer name]",
+      meta: "Placeholder card",
+      initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
+    },
+    {
+      quote: "[Your real review here — add authentic feedback about beginner-friendly projects or stitch variety.]",
+      name: "[Customer name]",
+      meta: "Placeholder card",
+      initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
+    },
+    {
+      quote: "[Your real review here — share a real quote about favorite categories like bags, flowers, or seasonal decor.]",
+      name: "[Customer name]",
+      meta: "Placeholder card",
+      initials: "CN",
+      avatarUrl: "",
+      timeAgo: "[Date]",
+      likes: "",
+      comments: "",
     },
   ],
 

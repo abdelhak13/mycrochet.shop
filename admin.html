@@ -752,7 +752,7 @@
           <button type="button" class="nav-item" data-tab="hero">✨ Hero &amp; Stats</button>
           <button type="button" class="nav-item" data-tab="collection">📁 Included &amp; Folders</button>
           <button type="button" class="nav-item" data-tab="benefits">💛 Benefits &amp; Compare</button>
-          <button type="button" class="nav-item" data-tab="reviews">💬 Reviews, Notice &amp; FAQ</button>
+          <button type="button" class="nav-item" data-tab="reviews">💬 Results, Reviews &amp; FAQ</button>
           <button type="button" class="nav-item" data-tab="footer">📄 Final CTA &amp; Policies</button>
           <button type="button" class="nav-item" data-tab="security">🔒 Security &amp; Backup</button>
         </nav>
@@ -832,8 +832,8 @@
         <!-- TAB 7: REVIEWS, NOTICE & FAQ -->
         <section class="tab-panel" data-panel="reviews">
           <div class="pane-header">
-            <h2>Reviews, Digital Notice &amp; FAQ</h2>
-            <p>Replace placeholder reviews with real customer quotes, edit the digital-product notice, and manage FAQs.</p>
+            <h2>Results Showcase, Reviews, Notice &amp; FAQ</h2>
+            <p>Manage finished project result photos by category, edit social-proof review cards, update the digital notice, and edit FAQs.</p>
           </div>
           <div id="mount-reviews"></div>
         </section>
@@ -936,7 +936,13 @@
         { path: "/assets/aistudio/image_d9e7fba5.png", label: "Vintage Crochet Projects" },
         { path: "/assets/aistudio/image_5a13ebc2.png", label: "Vintage Fashion & Accessories" },
         { path: "/assets/aistudio/image_164f7013.png", label: "Classic Category Index" },
-        { path: "/assets/aistudio/image_90232b93.png", label: "Personal Use / Notice Artwork" }
+        { path: "/assets/aistudio/image_90232b93.png", label: "Personal Use / Notice Artwork" },
+        { path: "/src/assets/images/result_amigurumi_toys_1797811340700.jpg", label: "Result: Amigurumi & Toys" },
+        { path: "/src/assets/images/result_sea_creatures_1797811338462.jpg", label: "Result: Sea Creatures" },
+        { path: "/src/assets/images/result_baby_patterns_1797811340919.jpg", label: "Result: Baby Crochet" },
+        { path: "/src/assets/images/result_plants_flowers_1797811342200.jpg", label: "Result: Plants & Flowers" },
+        { path: "/src/assets/images/result_bags_wearables_1797811340154.jpg", label: "Result: Bags & Wearables" },
+        { path: "/src/assets/images/result_dolls_vintage_1797811342542.jpg", label: "Result: Dolls & Vintage" }
       ];
       let isStaticMode = false;
 
@@ -1805,28 +1811,72 @@
         });
       }
 
-      // TAB 7: REVIEWS, IMPORTANT NOTICE & FAQ
+      // TAB 7: RESULTS, REVIEWS, IMPORTANT NOTICE & FAQ
       function renderReviewsTab() {
         const c = draftConfig;
+        if (!c.resultsHeading) c.resultsHeading = { kicker: "Finished Projects Showcase", title: "Results After Using This Bundle", subtitle: "Browse finished crochet inspiration by category." };
+        if (!Array.isArray(c.results)) c.results = [];
+        if (!c.reviewsHeading) c.reviewsHeading = { kicker: "Community Social Proof", title: "What Makers Say About the Bundle", subtitle: "Add your real social posts and buyer comments directly in Admin Studio." };
         const el = $("#mount-reviews");
         el.innerHTML = `
           <div class="card">
             <div class="card-head">
-              <div><h3>Customer Reviews / Testimonials</h3><p>Replace placeholders with genuine customer feedback only.</p></div>
+              <div><h3>Results After Using the Bundle (${c.results.length} photos)</h3><p>Portrait 3:4 finished project photos grouped by category filter tabs in the carousel.</p></div>
+              <button type="button" class="btn btn-purple btn-sm" id="add-res-btn">+ Add Result Photo</button>
+            </div>
+            <div class="form-grid" style="margin-bottom:16px;">
+              <div class="field"><label>Section Kicker</label><input class="input" data-bind="resultsHeading.kicker" value="${esc(c.resultsHeading.kicker)}" /></div>
+              <div class="field"><label>Section Title</label><input class="input" data-bind="resultsHeading.title" value="${esc(c.resultsHeading.title)}" /></div>
+              <div class="field span-2"><label>Section Subtitle</label><input class="input" data-bind="resultsHeading.subtitle" value="${esc(c.resultsHeading.subtitle)}" /></div>
+            </div>
+            <div class="repeat-list">
+              ${c.results.map((r, i) => `
+                <div class="repeat-row" data-res-idx="${i}">
+                  <div class="repeat-row-head">
+                    <span class="repeat-row-title">Result #${i + 1}: ${esc(r.category)} — ${esc(r.title)}</span>
+                    <div class="repeat-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" data-move-res="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-move-res="${i}:1" ${i === c.results.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-del-res="${i}">Remove</button>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field"><label>Category Tab</label><input class="input" data-res-f="category" value="${esc(r.category)}" placeholder="e.g. Amigurumi & Toys" /></div>
+                    <div class="field"><label>Project Title</label><input class="input" data-res-f="title" value="${esc(r.title)}" placeholder="e.g. Teddy Bear & Cream Bunny" /></div>
+                    <div class="field span-2"><label>Caption</label><input class="input" data-res-f="caption" value="${esc(r.caption)}" /></div>
+                    <div class="field span-2"><label>Result Image</label><select class="select" data-res-f="image">${imageOptionsHtml(r.image)}</select></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Social Proof / Testimonials (${c.testimonials.length} cards)</h3><p>Styled like social media comment cards. Replace placeholders with genuine customer feedback only.</p></div>
               <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                 <label class="checkbox-row" style="font-size:0.84rem;"><input type="checkbox" data-bind="showReviewsPlaceholderNotice" ${c.showReviewsPlaceholderNotice ? "checked" : ""} />Show placeholder notice</label>
                 <button type="button" class="btn btn-purple btn-sm" id="add-rev-btn">+ Add Review</button>
               </div>
             </div>
+            <div class="form-grid" style="margin-bottom:16px;">
+              <div class="field"><label>Section Kicker</label><input class="input" data-bind="reviewsHeading.kicker" value="${esc(c.reviewsHeading.kicker)}" /></div>
+              <div class="field"><label>Section Title</label><input class="input" data-bind="reviewsHeading.title" value="${esc(c.reviewsHeading.title)}" /></div>
+              <div class="field span-2"><label>Section Subtitle</label><input class="input" data-bind="reviewsHeading.subtitle" value="${esc(c.reviewsHeading.subtitle)}" /></div>
+            </div>
             <div class="repeat-list">
               ${c.testimonials.map((t, i) => `
                 <div class="repeat-row" data-rev-idx="${i}">
-                  <div class="repeat-row-head"><span class="repeat-row-title">Review #${i + 1}</span><button type="button" class="btn btn-danger btn-sm" data-del-rev="${i}">Remove</button></div>
+                  <div class="repeat-row-head"><span class="repeat-row-title">Post #${i + 1}: ${esc(t.name)}</span><button type="button" class="btn btn-danger btn-sm" data-del-rev="${i}">Remove</button></div>
                   <div class="form-grid">
                     <div class="field span-2"><label>Quote</label><textarea class="textarea" data-rev-f="quote">${esc(t.quote)}</textarea></div>
                     <div class="field"><label>Customer Name</label><input class="input" data-rev-f="name" value="${esc(t.name)}" /></div>
+                    <div class="field"><label>Date / Timestamp (e.g. 2d ago)</label><input class="input" data-rev-f="timeAgo" value="${esc(t.timeAgo || "")}" placeholder="[Date]" /></div>
                     <div class="field"><label>Label / Role</label><input class="input" data-rev-f="meta" value="${esc(t.meta)}" /></div>
                     <div class="field"><label>Avatar Initials (2 letters)</label><input class="input" maxlength="4" data-rev-f="initials" value="${esc(t.initials)}" /></div>
+                    <div class="field span-2"><label>Avatar Photo URL (optional — leave blank for initials circle)</label><input class="input" data-rev-f="avatarUrl" value="${esc(t.avatarUrl || "")}" placeholder="https://..." /></div>
+                    <div class="field"><label>Reaction Count (optional, e.g. 124)</label><input class="input" data-rev-f="likes" value="${esc(t.likes || "")}" placeholder="Leave blank until real" /></div>
+                    <div class="field"><label>Comments Label (optional, e.g. 12 Comments)</label><input class="input" data-rev-f="comments" value="${esc(t.comments || "")}" placeholder="Leave blank until real" /></div>
                   </div>
                 </div>
               `).join("")}
@@ -1874,12 +1924,57 @@
 
         $("#notice-pts-ta").addEventListener("input", (e) => { draftConfig.importantNotice.points = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean); setDirty(true); });
 
+        $$("[data-res-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.resIdx);
+          $$("[data-res-f]", row).forEach((inp) => {
+            inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
+              draftConfig.results[i][inp.dataset.resF] = inp.value;
+              setDirty(true);
+            });
+          });
+        });
+        $$("[data-del-res]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.results.splice(Number(b.dataset.delRes), 1); setDirty(true); renderReviewsTab(); }));
+        $$("[data-move-res]", el).forEach((b) => b.addEventListener("click", () => {
+          const [idxStr, dirStr] = b.dataset.moveRes.split(":");
+          const idx = Number(idxStr);
+          const swap = idx + Number(dirStr);
+          if (swap < 0 || swap >= draftConfig.results.length) return;
+          const tmp = draftConfig.results[idx];
+          draftConfig.results[idx] = draftConfig.results[swap];
+          draftConfig.results[swap] = tmp;
+          setDirty(true);
+          renderReviewsTab();
+        }));
+        $("#add-res-btn").addEventListener("click", () => {
+          draftConfig.results.push({
+            category: "New Category",
+            title: "Finished Crochet Project",
+            caption: "Stitched from the organized pattern library",
+            image: "/src/assets/images/result_amigurumi_toys_1797811340700.jpg"
+          });
+          setDirty(true);
+          renderReviewsTab();
+        });
+
         $$("[data-rev-idx]", el).forEach((row) => {
           const i = Number(row.dataset.revIdx);
           $$("[data-rev-f]", row).forEach((inp) => inp.addEventListener("input", () => { draftConfig.testimonials[i][inp.dataset.revF] = inp.value; setDirty(true); }));
         });
         $$("[data-del-rev]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.testimonials.splice(Number(b.dataset.delRev), 1); setDirty(true); renderReviewsTab(); }));
-        $("#add-rev-btn").addEventListener("click", () => { draftConfig.testimonials.push({ quote: "[Your real review here]", name: "[Customer name]", meta: "Verified buyer", initials: "CN" }); setDirty(true); renderReviewsTab(); });
+        $("#add-rev-btn").addEventListener("click", () => {
+          draftConfig.testimonials.push({
+            quote: "[Your real review here]",
+            name: "[Customer name]",
+            meta: "Placeholder card",
+            initials: "CN",
+            avatarUrl: "",
+            timeAgo: "[Date]",
+            likes: "",
+            comments: ""
+          });
+          setDirty(true);
+          renderReviewsTab();
+        });
 
         $$("[data-faq-idx]", el).forEach((row) => {
           const i = Number(row.dataset.faqIdx);
