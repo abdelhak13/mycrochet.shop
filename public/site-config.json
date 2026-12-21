@@ -440,7 +440,7 @@
   "reviewsHeading": {
     "kicker": "Community Social Proof",
     "title": "What Makers Say About the Bundle",
-    "subtitle": "Add your real social posts and buyer comments directly in Admin Studio."
+    "subtitle": "Share your real crochet experience below or manage published reviews in Admin Studio."
   },
   "showReviewsPlaceholderNotice": true,
   "testimonials": [
@@ -449,7 +449,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_yarn_lavender_1797812761209.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""
@@ -459,7 +459,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_crochet_bear_1797812762191.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""
@@ -469,7 +469,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_yarn_pink_1797812761663.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""
@@ -479,7 +479,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_crochet_daisy_1797812762802.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""
@@ -489,7 +489,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_yarn_sage_1797812761886.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""
@@ -499,7 +499,7 @@
       "name": "[Customer name]",
       "meta": "Placeholder card",
       "initials": "CN",
-      "avatarUrl": "",
+      "avatarUrl": "/src/assets/images/avatar_crochet_teacup_1797812762335.jpg",
       "timeAgo": "[Date]",
       "likes": "",
       "comments": ""

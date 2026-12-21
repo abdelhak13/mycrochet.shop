@@ -18,8 +18,28 @@ const IS_PROD = process.env.NODE_ENV === "production";
 const DATA_DIR = path.resolve(__dirname, "data");
 const CONFIG_FILE = path.resolve(DATA_DIR, "site-config.json");
 const AUTH_FILE = path.resolve(DATA_DIR, "admin-auth.json");
+const REVIEWS_FILE = path.resolve(DATA_DIR, "reviews.json");
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+
+const ALLOWED_AVATAR_URLS = new Set<string>([
+  "/src/assets/images/avatar_yarn_lavender_1797812761209.jpg",
+  "/src/assets/images/avatar_yarn_pink_1797812761663.jpg",
+  "/src/assets/images/avatar_yarn_sage_1797812761886.jpg",
+  "/src/assets/images/avatar_crochet_bear_1797812762191.jpg",
+  "/src/assets/images/avatar_crochet_daisy_1797812762802.jpg",
+  "/src/assets/images/avatar_crochet_teacup_1797812762335.jpg",
+]);
+
+interface PendingReview {
+  id: string;
+  name: string;
+  category: string;
+  quote: string;
+  avatarUrl: string;
+  initials: string;
+  createdAt: string;
+}
 
 interface StoredAdminAuth {
   username: string;
@@ -40,6 +60,7 @@ interface LoginRateRecord {
 
 const activeSessions = new Map<string, SessionRecord>();
 const loginRateMap = new Map<string, LoginRateRecord>();
+const reviewRateMap = new Map<string, LoginRateRecord>();
 
 function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
@@ -160,6 +181,38 @@ function checkLoginRateLimit(ip: string): boolean {
   }
   entry.attempts += 1;
   return entry.attempts <= 12;
+}
+
+function checkReviewRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = reviewRateMap.get(ip);
+  if (!entry || entry.resetAt < now) {
+    reviewRateMap.set(ip, { attempts: 1, resetAt: now + 600_000 });
+    return true;
+  }
+  entry.attempts += 1;
+  return entry.attempts <= 5;
+}
+
+function readPendingReviews(): PendingReview[] {
+  try {
+    const safePath = assertInsideDataDir(REVIEWS_FILE);
+    if (!fs.existsSync(safePath)) return [];
+    const parsed = JSON.parse(fs.readFileSync(safePath, "utf8"));
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((r): r is PendingReview => r && typeof r.id === "string" && typeof r.name === "string" && typeof r.quote === "string")
+      .slice(0, 100);
+  } catch {
+    return [];
+  }
+}
+
+function buildInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "MK";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 // =========================================================
@@ -686,8 +739,118 @@ async function startServer(): Promise<void> {
   });
 
   // =========================================================
+  // PUBLIC CUSTOMER REVIEW SUBMISSION & ADMIN MODERATION
+  // =========================================================
+  app.post("/api/reviews", (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    if (!checkReviewRateLimit(ip)) {
+      res.status(429).json({ error: "Please wait a few minutes before submitting another review." });
+      return;
+    }
+
+    const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 60) : "";
+    const category = typeof req.body?.category === "string" ? req.body.category.trim().slice(0, 60) : "";
+    const quote = typeof req.body?.quote === "string" ? req.body.quote.trim().slice(0, 420) : "";
+    const rawAvatar = typeof req.body?.avatarUrl === "string" ? req.body.avatarUrl.trim() : "";
+    const avatarUrl = ALLOWED_AVATAR_URLS.has(rawAvatar) ? rawAvatar : "";
+
+    if (name.length < 2) {
+      res.status(400).json({ error: "Please enter your name (at least 2 characters)." });
+      return;
+    }
+    if (quote.length < 10) {
+      res.status(400).json({ error: "Please share a short review (at least 10 characters)." });
+      return;
+    }
+
+    const list = readPendingReviews();
+    if (list.length >= 100) {
+      res.status(503).json({ error: "Review inbox is full. Please try again later." });
+      return;
+    }
+
+    const entry: PendingReview = {
+      id: crypto.randomUUID(),
+      name,
+      category,
+      quote,
+      avatarUrl,
+      initials: buildInitials(name),
+      createdAt: new Date().toISOString(),
+    };
+    list.unshift(entry);
+    atomicWriteJson(REVIEWS_FILE, list);
+    res.status(201).json({ ok: true, id: entry.id, message: "Thank you! Your review has been sent for approval." });
+  });
+
+  app.get("/api/admin/reviews", requireAdminAuth, (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ pending: readPendingReviews() });
+  });
+
+  app.post("/api/admin/reviews/:id/approve", requireAdminAuth, (req, res) => {
+    const id = typeof req.params.id === "string" ? req.params.id : "";
+    const list = readPendingReviews();
+    const idx = list.findIndex((r) => r.id === id);
+    if (idx === -1) {
+      res.status(404).json({ error: "Pending review not found." });
+      return;
+    }
+
+    const item = list[idx];
+    list.splice(idx, 1);
+    atomicWriteJson(REVIEWS_FILE, list);
+
+    const cfg = readSiteConfig();
+    const formattedDate = new Date(item.createdAt).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const newCard = {
+      quote: item.quote,
+      name: item.name,
+      meta: item.category || "Customer review",
+      initials: item.initials,
+      avatarUrl: item.avatarUrl,
+      timeAgo: formattedDate,
+      likes: "",
+      comments: "",
+    };
+    const nextConfig = sanitizeSiteConfig({
+      ...cfg,
+      showReviewsPlaceholderNotice: false,
+      testimonials: [newCard, ...cfg.testimonials].slice(0, 12),
+    });
+    atomicWriteJson(CONFIG_FILE, nextConfig);
+    res.json({ ok: true, config: nextConfig, pending: list });
+  });
+
+  app.delete("/api/admin/reviews/:id", requireAdminAuth, (req, res) => {
+    const id = typeof req.params.id === "string" ? req.params.id : "";
+    const list = readPendingReviews();
+    const next = list.filter((r) => r.id !== id);
+    if (next.length === list.length) {
+      res.status(404).json({ error: "Pending review not found." });
+      return;
+    }
+    atomicWriteJson(REVIEWS_FILE, next);
+    res.json({ ok: true, pending: next });
+  });
+
+  // =========================================================
   // FRONTEND SERVING (Vite dev middleware / production dist)
   // =========================================================
+  const seoStaticDir = IS_PROD ? path.resolve(__dirname, "dist") : path.resolve(__dirname, "public");
+  app.get("/robots.txt", (_req, res) => {
+    res.setHeader("Content-Type", "text/plain; charset=UTF-8");
+    res.sendFile(path.join(seoStaticDir, "robots.txt"));
+  });
+  app.get("/sitemap.xml", (_req, res) => {
+    res.setHeader("Content-Type", "application/xml; charset=UTF-8");
+    res.sendFile(path.join(seoStaticDir, "sitemap.xml"));
+  });
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
@@ -700,7 +863,7 @@ async function startServer(): Promise<void> {
         const htmlPath = path.resolve(__dirname, "admin.html");
         const raw = fs.readFileSync(htmlPath, "utf8");
         const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
-        res.status(200).setHeader("Content-Type", "text/html").end(transformed);
+        res.status(200).setHeader("Content-Type", "text/html").setHeader("X-Robots-Tag", "noindex, nofollow").end(transformed);
       } catch (err) {
         next(err);
       }
@@ -720,12 +883,25 @@ async function startServer(): Promise<void> {
     });
   } else {
     const distDir = path.resolve(__dirname, "dist");
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, {
+      maxAge: "1d",
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
+    }));
     app.get(["/admin", "/admin/"], (_req, res) => {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
       res.sendFile(path.join(distDir, "admin.html"));
     });
     app.get("/", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));
+    });
+    app.use((_req, res) => {
+      res.status(404).type("text/plain").send("404 Not Found");
     });
   }
 
