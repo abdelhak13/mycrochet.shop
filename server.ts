@@ -860,7 +860,7 @@ async function startServer(): Promise<void> {
 
     app.get(["/admin", "/admin/"], async (req, res, next) => {
       try {
-        const htmlPath = path.resolve(__dirname, "admin.html");
+        const htmlPath = path.resolve(__dirname, "admin/index.html");
         const raw = fs.readFileSync(htmlPath, "utf8");
         const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
         res.status(200).setHeader("Content-Type", "text/html").setHeader("X-Robots-Tag", "noindex, nofollow").end(transformed);
@@ -895,7 +895,7 @@ async function startServer(): Promise<void> {
     }));
     app.get(["/admin", "/admin/"], (_req, res) => {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
-      res.sendFile(path.join(distDir, "admin.html"));
+      res.sendFile(path.join(distDir, "admin/index.html"));
     });
     app.get("/", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));

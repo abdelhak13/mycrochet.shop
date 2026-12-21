@@ -1007,6 +1007,12 @@
         const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
         if (sessionToken) headers["Authorization"] = "Bearer " + sessionToken;
         const res = await fetch(url, Object.assign({}, opts, { headers }));
+        const contentType = res.headers.get("content-type") || "";
+        if (res.ok && !contentType.includes("application/json")) {
+          const err = new Error("Static host returned non-JSON response");
+          err.status = 404;
+          throw err;
+        }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           const err = new Error(data.error || "Request failed (" + res.status + ")");
@@ -1017,7 +1023,7 @@
       }
 
       // =========================================================
-      // AUTH FLOW (Server mode + automatic Netlify static fallback)
+      // AUTH FLOW (Server mode + automatic Cloudflare Pages static fallback)
       // =========================================================
       function renderAuthLabels() {
         if (isSetupMode) {
@@ -1026,7 +1032,7 @@
           $("#auth-sub").textContent = "Set a username and password for your mycrochet.shop Admin Studio. You can change them anytime in Security.";
           $("#auth-tip").style.display = "block";
           $("#auth-tip").textContent = isStaticMode
-            ? "Static hosting detected (such as Netlify). Choose your local login (for example, admin / admin) to edit every section, preview changes instantly, and download site-config.json to publish live."
+            ? "Cloudflare Pages static hosting detected. Choose your local login (for example, admin / admin) to edit every section, preview changes instantly, and download site-config.json to publish live."
             : "Tip: This one-time setup locks immediately after you save. You can choose a simple local login (for example, admin / admin) while testing and switch to a stronger password before sharing your store.";
           $("#auth-confirm-wrap").style.display = "flex";
           $("#auth-confirm").required = true;
@@ -1054,7 +1060,7 @@
           isSetupMode = !status.configured;
           renderAuthLabels();
         } catch (err) {
-          // Graceful fallback for static hosts (Netlify, GitHub Pages, etc.) where /api/* returns 404
+          // Graceful fallback for static hosts (Cloudflare Pages, GitHub Pages, etc.) where /api/* returns 404 or HTML
           if (err && (err.status === 404 || err.status === 405 || err.name === "TypeError")) {
             isStaticMode = true;
             envManaged = false;
@@ -1145,7 +1151,7 @@
           banner.style.cssText = "background:var(--lavender-soft);border:1.5px dashed var(--lavender);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;";
           banner.innerHTML = `
             <div style="max-width:680px;">
-              <strong style="color:var(--purple-ink);font-family:var(--font-display);font-size:1rem;">Static Hosting Mode (Netlify)</strong>
+              <strong style="color:var(--purple-ink);font-family:var(--font-display);font-size:1rem;">Static Hosting Mode (Cloudflare Pages)</strong>
               <p style="font-size:0.86rem;color:var(--brown-soft);margin-top:2px;">Saved edits preview live right away in this browser. To publish updates for all visitors, download <strong>site-config.json</strong> and replace <code>public/site-config.json</code> (or upload it to your site root).</p>
             </div>
             <button type="button" class="btn btn-purple btn-sm" id="banner-download-json">Download site-config.json</button>
@@ -1868,7 +1874,7 @@
               </div>
               ${!isStaticMode ? `<button type="button" class="btn btn-ghost btn-sm" id="refresh-pending-btn">↻ Refresh</button>` : ""}
             </div>
-            ${isStaticMode ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">In Netlify static hosting mode, incoming form submissions can't be stored on a server. Paste real buyer feedback manually in the cards below.</p>` : (pendingReviews.length === 0 ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">No pending reviews right now. When a visitor submits a comment on the landing page, it will appear here for approval.</p>` : `
+            ${isStaticMode ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">In Cloudflare Pages static hosting mode, incoming form submissions can't be stored on a server. Paste real buyer feedback manually in the cards below.</p>` : (pendingReviews.length === 0 ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">No pending reviews right now. When a visitor submits a comment on the landing page, it will appear here for approval.</p>` : `
               <div class="repeat-list">
                 ${pendingReviews.map((pr) => `
                   <div class="repeat-row" data-pend-id="${esc(pr.id)}">

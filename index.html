@@ -4226,7 +4226,7 @@
               reviewFormCard.reset();
               if (rfCount) rfCount.textContent = "0 / 420 characters";
             } else if (res.status === 404 || res.status === 405) {
-              // Static hosting fallback (e.g., Netlify) — store note safely in localStorage for preview
+              // Static hosting fallback (e.g., Cloudflare Pages) — store note safely in localStorage for preview
               setReviewStatus("success", "Thanks for your feedback! On static hosting, please also email your review to " + CONFIG.supportEmail + " so we can feature it on the page.");
               reviewFormCard.reset();
               if (rfCount) rfCount.textContent = "0 / 420 characters";
@@ -4849,7 +4849,7 @@
         }
       }
 
-      // Load live config from server (/api/site-config), or static /site-config.json on Netlify,
+      // Load live config from server (/api/site-config), or static /site-config.json on Cloudflare Pages,
       // plus any local browser preview override saved from /admin in static mode.
       (async function loadSiteConfig() {
         try {
