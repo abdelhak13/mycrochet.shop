@@ -680,6 +680,76 @@
       .main-pane { padding: 30px 32px 110px; }
       .save-bar { left: 248px; }
     }
+
+    /* Screenshot Uploader */
+    .upload-dropzone {
+      border: 2px dashed var(--lavender);
+      background: var(--lavender-soft);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      margin-bottom: 16px;
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.is-dragover {
+      background: #efe6fb;
+      border-color: var(--purple-deep);
+      transform: translateY(-1px);
+    }
+    .upload-dropzone strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--purple-ink);
+      margin-bottom: 4px;
+    }
+    .upload-dropzone span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--brown-soft);
+    }
+    .shot-row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 640px) {
+      .shot-row-grid {
+        grid-template-columns: 140px 1fr;
+      }
+    }
+    .shot-thumb-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #faf8fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .shot-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
+    .shot-meta-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--purple-ink);
+      background: var(--lavender-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
   </style>
 </head>
 <body>
@@ -779,7 +849,7 @@
               <button type="button" class="quick-link" data-jump="pricing"><div><strong>Pricing &amp; Checkout</strong><span>Edit bundle price, discount &amp; add pricing tiers</span></div><span>→</span></button>
               <button type="button" class="quick-link" data-jump="hero"><div><strong>Hero Headline &amp; Images</strong><span>Update main headline, CTAs &amp; preview cards</span></div><span>→</span></button>
               <button type="button" class="quick-link" data-jump="collection"><div><strong>Checklist &amp; Folders</strong><span>Add or edit included items &amp; category folders</span></div><span>→</span></button>
-              <button type="button" class="quick-link" data-jump="reviews"><div><strong>Reviews &amp; FAQ</strong><span>Replace placeholder reviews &amp; edit answers</span></div><span>→</span></button>
+              <button type="button" class="quick-link" data-jump="reviews"><div><strong>Reviews &amp; FAQ</strong><span>Upload review screenshots &amp; edit answers</span></div><span>→</span></button>
             </div>
           </div>
         </section>
@@ -833,7 +903,7 @@
         <section class="tab-panel" data-panel="reviews">
           <div class="pane-header">
             <h2>Results Showcase, Reviews, Notice &amp; FAQ</h2>
-            <p>Manage finished project result photos by category, edit social-proof review cards, update the digital notice, and edit FAQs.</p>
+            <p>Manage finished project result photos by category, upload customer review screenshots, update the digital notice, and edit FAQs.</p>
           </div>
           <div id="mount-reviews"></div>
         </section>
@@ -951,7 +1021,6 @@
         { path: "/src/assets/images/avatar_crochet_teacup_1797812762335.jpg", label: "Avatar: Yarn Mug & Hook" }
       ];
       let isStaticMode = false;
-      let pendingReviews = [];
 
       async function sha256Hex(text) {
         const buf = new TextEncoder().encode(text);
@@ -1171,15 +1240,13 @@
           savedConfig = clone(cfg);
           draftConfig = clone(cfg);
         } else {
-          const [me, cfg, revData] = await Promise.all([
+          const [me, cfg] = await Promise.all([
             api("/api/admin/me"),
             api("/api/site-config"),
-            api("/api/admin/reviews").catch(() => ({ pending: [] })),
           ]);
           currentUsername = me.username;
           envManaged = Boolean(me.envManaged);
           availableImages = Array.isArray(me.images) ? me.images : [];
-          pendingReviews = Array.isArray(revData?.pending) ? revData.pending : [];
           savedConfig = clone(cfg);
           draftConfig = clone(cfg);
         }
@@ -1233,7 +1300,15 @@
         btn.disabled = true;
         try {
           if (isStaticMode) {
-            localStorage.setItem(STATIC_CFG_KEY, JSON.stringify(draftConfig));
+            try {
+              localStorage.setItem(STATIC_CFG_KEY, JSON.stringify(draftConfig));
+            } catch (quotaErr) {
+              savedConfig = clone(draftConfig);
+              setDirty(false);
+              renderAllTabs();
+              showToast("Browser storage is full for large preview — click Download site-config.json to publish!", "error");
+              return;
+            }
             savedConfig = clone(draftConfig);
             setDirty(false);
             renderAllTabs();
@@ -1831,7 +1906,8 @@
         const c = draftConfig;
         if (!c.resultsHeading) c.resultsHeading = { kicker: "Finished Projects Showcase", title: "Results After Using This Bundle", subtitle: "Browse finished crochet inspiration by category." };
         if (!Array.isArray(c.results)) c.results = [];
-        if (!c.reviewsHeading) c.reviewsHeading = { kicker: "Community Social Proof", title: "What Makers Say About the Bundle", subtitle: "Add your real social posts and buyer comments directly in Admin Studio." };
+        if (!c.reviewsHeading) c.reviewsHeading = { kicker: "Community Social Proof", title: "What Makers Say About the Bundle", subtitle: "Screenshots from makers using the bundle — click any image to zoom in." };
+        if (!Array.isArray(c.reviewScreenshots)) c.reviewScreenshots = [];
         const el = $("#mount-reviews");
         el.innerHTML = `
           <div class="card">
@@ -1869,63 +1945,56 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <h3>Pending Customer Reviews (${pendingReviews.length})</h3>
-                <p>Real submissions sent from the "Leave a Real Review" form on your landing page. Approve to publish live.</p>
+                <h3>Review Screenshots (${c.reviewScreenshots.length} uploaded)</h3>
+                <p>Displayed as a zoomable carousel inside "What Makers Say About the Bundle", just like the Results section. Images are auto-compressed so they work smoothly on Cloudflare Pages.</p>
               </div>
-              ${!isStaticMode ? `<button type="button" class="btn btn-ghost btn-sm" id="refresh-pending-btn">↻ Refresh</button>` : ""}
-            </div>
-            ${isStaticMode ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">In Cloudflare Pages static hosting mode, incoming form submissions can't be stored on a server. Paste real buyer feedback manually in the cards below.</p>` : (pendingReviews.length === 0 ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;">No pending reviews right now. When a visitor submits a comment on the landing page, it will appear here for approval.</p>` : `
-              <div class="repeat-list">
-                ${pendingReviews.map((pr) => `
-                  <div class="repeat-row" data-pend-id="${esc(pr.id)}">
-                    <div class="repeat-row-head">
-                      <span class="repeat-row-title" style="display:flex;align-items:center;gap:10px;">
-                        ${pr.avatarUrl ? `<img src="${esc(pr.avatarUrl)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid #e2d4f4;" />` : ""}
-                        ${esc(pr.name)} ${pr.category ? "· " + esc(pr.category) : ""}
-                      </span>
-                      <div class="repeat-actions">
-                        <button type="button" class="btn btn-purple btn-sm" data-approve-rev="${esc(pr.id)}">✓ Approve &amp; Publish</button>
-                        <button type="button" class="btn btn-danger btn-sm" data-reject-rev="${esc(pr.id)}">Delete</button>
-                      </div>
-                    </div>
-                    <p style="font-size:0.92rem;color:var(--brown-soft);margin:6px 0 4px;">${esc(pr.quote)}</p>
-                    <div style="font-size:0.78rem;color:var(--brown-muted);">${esc(new Date(pr.createdAt).toLocaleString())}</div>
-                  </div>
-                `).join("")}
-              </div>
-            `)}
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div><h3>Social Proof / Testimonials (${c.testimonials.length} cards)</h3><p>Styled like social media comment cards. Replace placeholders with genuine customer feedback only.</p></div>
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <label class="checkbox-row" style="font-size:0.84rem;"><input type="checkbox" data-bind="showReviewsPlaceholderNotice" ${c.showReviewsPlaceholderNotice ? "checked" : ""} />Show placeholder notice</label>
-                <button type="button" class="btn btn-purple btn-sm" id="add-rev-btn">+ Add Review</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-purple btn-sm" id="upload-shots-btn">↑ Upload Screenshot(s)</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="add-shot-url-btn">+ Add by URL</button>
               </div>
             </div>
+            <input type="file" id="shot-file-input" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" />
             <div class="form-grid" style="margin-bottom:16px;">
               <div class="field"><label>Section Kicker</label><input class="input" data-bind="reviewsHeading.kicker" value="${esc(c.reviewsHeading.kicker)}" /></div>
               <div class="field"><label>Section Title</label><input class="input" data-bind="reviewsHeading.title" value="${esc(c.reviewsHeading.title)}" /></div>
               <div class="field span-2"><label>Section Subtitle</label><input class="input" data-bind="reviewsHeading.subtitle" value="${esc(c.reviewsHeading.subtitle)}" /></div>
             </div>
-            <div class="repeat-list">
-              ${c.testimonials.map((t, i) => `
-                <div class="repeat-row" data-rev-idx="${i}">
-                  <div class="repeat-row-head"><span class="repeat-row-title">Post #${i + 1}: ${esc(t.name)}</span><button type="button" class="btn btn-danger btn-sm" data-del-rev="${i}">Remove</button></div>
-                  <div class="form-grid">
-                    <div class="field span-2"><label>Quote</label><textarea class="textarea" data-rev-f="quote">${esc(t.quote)}</textarea></div>
-                    <div class="field"><label>Customer Name</label><input class="input" data-rev-f="name" value="${esc(t.name)}" /></div>
-                    <div class="field"><label>Date / Timestamp (e.g. Dec 20, 2026)</label><input class="input" data-rev-f="timeAgo" value="${esc(t.timeAgo || "")}" placeholder="[Date]" /></div>
-                    <div class="field"><label>Label / Role</label><input class="input" data-rev-f="meta" value="${esc(t.meta)}" /></div>
-                    <div class="field"><label>Avatar Initials (2 letters)</label><input class="input" maxlength="4" data-rev-f="initials" value="${esc(t.initials)}" /></div>
-                    <div class="field span-2"><label>Cozy Avatar Illustration</label><select class="select" data-rev-f="avatarUrl"><option value="">Initials circle (no image)</option>${availableImages.filter((im) => im.path.includes("avatar_")).map((im) => `<option value="${esc(im.path)}" ${t.avatarUrl === im.path ? "selected" : ""}>${esc(im.label)}</option>`).join("")}</select></div>
-                    <div class="field"><label>Reaction Count (optional — real data only)</label><input class="input" data-rev-f="likes" value="${esc(t.likes || "")}" placeholder="Leave blank until real" /></div>
-                    <div class="field"><label>Comments Label (optional — real data only)</label><input class="input" data-rev-f="comments" value="${esc(t.comments || "")}" placeholder="Leave blank until real" /></div>
-                  </div>
-                </div>
-              `).join("")}
+
+            <div class="upload-dropzone" id="shot-dropzone" role="button" tabindex="0" aria-label="Upload customer review screenshots">
+              <strong>Click to upload screenshots or drag &amp; drop them here</strong>
+              <span>Supports PNG, JPG, and WebP (multiple files at once). Auto-resized up to 1200px wide for fast loading.</span>
             </div>
+
+            ${c.reviewScreenshots.length === 0 ? `<p style="font-size:0.88rem;color:var(--brown-muted);margin:0;text-align:center;">No screenshots uploaded yet. Upload your real customer review screenshots above, then click Save Changes${isStaticMode ? " and download <strong>site-config.json</strong> to publish to Cloudflare Pages." : "."}</p>` : `
+              <div class="repeat-list">
+                ${c.reviewScreenshots.map((s, i) => {
+                  const isData = typeof s.image === "string" && s.image.startsWith("data:");
+                  const kb = isData ? Math.round((s.image.length * 0.75) / 1024) : null;
+                  return `
+                  <div class="repeat-row" data-shot-idx="${i}">
+                    <div class="repeat-row-head">
+                      <span class="repeat-row-title">Screenshot #${i + 1}${kb !== null ? `<span class="shot-meta-badge">${kb} KB</span>` : `<span class="shot-meta-badge">URL</span>`}</span>
+                      <div class="repeat-actions">
+                        <button type="button" class="btn btn-ghost btn-sm" data-replace-shot="${i}">Replace</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-move-shot="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-move-shot="${i}:1" ${i === c.reviewScreenshots.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-del-shot="${i}">Remove</button>
+                      </div>
+                    </div>
+                    <div class="shot-row-grid">
+                      <div class="shot-thumb-box">
+                        ${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.caption || "Review screenshot " + (i + 1))}" />` : `<span style="font-size:0.78rem;color:var(--brown-muted);text-align:center;">No image yet</span>`}
+                      </div>
+                      <div class="form-grid">
+                        <div class="field span-2"><label>Caption / Alt Text (optional)</label><input class="input" data-shot-f="caption" value="${esc(s.caption || "")}" placeholder="e.g. Review from Etsy buyer" /></div>
+                        ${isData ? `<div class="field span-2"><label>Stored Image</label><div style="font-size:0.82rem;color:var(--brown-muted);padding:8px 10px;background:#faf8fc;border:1px solid var(--border);border-radius:10px;">Embedded screenshot (${kb} KB) — ready for Cloudflare Pages export. Click <strong>Replace</strong> to swap.</div></div>` : `<div class="field span-2"><label>Image URL or Path</label><input class="input" data-shot-f="image" value="${esc(s.image || "")}" placeholder="https://... or /assets/..." /></div>`}
+                      </div>
+                    </div>
+                  </div>
+                `;
+                }).join("")}
+              </div>
+            `}
           </div>
 
           <div class="card">
@@ -2001,58 +2070,164 @@
           renderReviewsTab();
         });
 
-        const refreshBtn = $("#refresh-pending-btn", el);
-        if (refreshBtn) {
-          refreshBtn.addEventListener("click", async () => {
-            try {
-              const res = await api("/api/admin/reviews");
-              pendingReviews = Array.isArray(res.pending) ? res.pending : [];
-              renderReviewsTab();
-              toast("Refreshed pending reviews.");
-            } catch (e) { toast(e.message || "Could not refresh reviews", true); }
+        const MAX_SCREENSHOTS = 24;
+        const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+        const fileInput = $("#shot-file-input", el);
+        const dropzone = $("#shot-dropzone", el);
+        let replaceShotIndex = null;
+
+        function compressScreenshotFile(file) {
+          return new Promise((resolve, reject) => {
+            if (!ALLOWED_TYPES.has(file.type)) {
+              reject(new Error("Only PNG, JPG, and WebP images are supported."));
+              return;
+            }
+            if (file.size > 12 * 1024 * 1024) {
+              reject(new Error(file.name + " is larger than 12 MB."));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read " + file.name));
+            reader.onload = () => {
+              const img = new Image();
+              img.onerror = () => reject(new Error("Could not decode " + file.name));
+              img.onload = () => {
+                const maxW = 1200;
+                const scale = img.width > maxW ? maxW / img.width : 1;
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) { reject(new Error("Canvas not available.")); return; }
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                let dataUrl = canvas.toDataURL("image/webp", 0.82);
+                if (!dataUrl.startsWith("data:image/webp")) {
+                  dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+                }
+                if (dataUrl.length > 2_400_000) {
+                  dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+                }
+                resolve(dataUrl);
+              };
+              img.src = String(reader.result || "");
+            };
+            reader.readAsDataURL(file);
           });
         }
-        $$("[data-approve-rev]", el).forEach((b) => b.addEventListener("click", async () => {
-          const id = b.dataset.approveRev;
-          b.disabled = true;
-          try {
-            const res = await api("/api/admin/reviews/" + encodeURIComponent(id) + "/approve", { method: "POST" });
-            pendingReviews = Array.isArray(res.pending) ? res.pending : [];
-            if (res.config) { savedConfig = clone(res.config); draftConfig = clone(res.config); setDirty(false); }
-            renderAllTabs();
-            toast("Review approved and published live!");
-          } catch (e) { b.disabled = false; toast(e.message || "Approval failed", true); }
-        }));
-        $$("[data-reject-rev]", el).forEach((b) => b.addEventListener("click", async () => {
-          const id = b.dataset.rejectRev;
-          b.disabled = true;
-          try {
-            const res = await api("/api/admin/reviews/" + encodeURIComponent(id), { method: "DELETE" });
-            pendingReviews = Array.isArray(res.pending) ? res.pending : [];
-            renderReviewsTab();
-            toast("Pending review deleted.");
-          } catch (e) { b.disabled = false; toast(e.message || "Delete failed", true); }
-        }));
 
-        $$("[data-rev-idx]", el).forEach((row) => {
-          const i = Number(row.dataset.revIdx);
-          $$("[data-rev-f]", row).forEach((inp) => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => { draftConfig.testimonials[i][inp.dataset.revF] = inp.value; setDirty(true); }));
+        async function handleScreenshotFiles(fileList) {
+          const files = Array.from(fileList || []);
+          if (files.length === 0) return;
+
+          if (replaceShotIndex !== null) {
+            const targetIdx = replaceShotIndex;
+            replaceShotIndex = null;
+            try {
+              const dataUrl = await compressScreenshotFile(files[0]);
+              if (draftConfig.reviewScreenshots[targetIdx]) {
+                draftConfig.reviewScreenshots[targetIdx].image = dataUrl;
+                setDirty(true);
+                renderReviewsTab();
+                showToast("Screenshot replaced! Click Save Changes to keep it.");
+              }
+            } catch (err) {
+              showToast(err.message || "Could not process image", "error");
+            }
+            return;
+          }
+
+          let added = 0;
+          for (const file of files) {
+            if (draftConfig.reviewScreenshots.length >= MAX_SCREENSHOTS) {
+              showToast("Maximum of " + MAX_SCREENSHOTS + " screenshots reached.", "error");
+              break;
+            }
+            try {
+              const dataUrl = await compressScreenshotFile(file);
+              draftConfig.reviewScreenshots.push({ image: dataUrl, caption: "" });
+              added += 1;
+            } catch (err) {
+              showToast(err.message || "Could not upload " + file.name, "error");
+            }
+          }
+          if (added > 0) {
+            setDirty(true);
+            renderReviewsTab();
+            showToast("Added " + added + " screenshot" + (added === 1 ? "" : "s") + "! Click Save Changes to publish.");
+          }
+        }
+
+        $("#upload-shots-btn", el).addEventListener("click", () => {
+          replaceShotIndex = null;
+          fileInput.value = "";
+          fileInput.click();
         });
-        $$("[data-del-rev]", el).forEach((b) => b.addEventListener("click", () => { draftConfig.testimonials.splice(Number(b.dataset.delRev), 1); setDirty(true); renderReviewsTab(); }));
-        $("#add-rev-btn").addEventListener("click", () => {
-          draftConfig.testimonials.push({
-            quote: "[Your real review here]",
-            name: "[Customer name]",
-            meta: "Placeholder card",
-            initials: "CN",
-            avatarUrl: "",
-            timeAgo: "[Date]",
-            likes: "",
-            comments: ""
-          });
+        $("#add-shot-url-btn", el).addEventListener("click", () => {
+          if (draftConfig.reviewScreenshots.length >= MAX_SCREENSHOTS) {
+            showToast("Maximum of " + MAX_SCREENSHOTS + " screenshots reached.", "error");
+            return;
+          }
+          draftConfig.reviewScreenshots.push({ image: "", caption: "" });
           setDirty(true);
           renderReviewsTab();
         });
+        fileInput.addEventListener("change", (e) => handleScreenshotFiles(e.target.files));
+
+        dropzone.addEventListener("click", () => {
+          replaceShotIndex = null;
+          fileInput.value = "";
+          fileInput.click();
+        });
+        dropzone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            replaceShotIndex = null;
+            fileInput.value = "";
+            fileInput.click();
+          }
+        });
+        dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+        dropzone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+          handleScreenshotFiles(e.dataTransfer ? e.dataTransfer.files : []);
+        });
+
+        $$("[data-shot-idx]", el).forEach((row) => {
+          const i = Number(row.dataset.shotIdx);
+          $$("[data-shot-f]", row).forEach((inp) => {
+            inp.addEventListener("input", () => {
+              draftConfig.reviewScreenshots[i][inp.dataset.shotF] = inp.value;
+              setDirty(true);
+            });
+          });
+        });
+        $$("[data-replace-shot]", el).forEach((b) => b.addEventListener("click", () => {
+          replaceShotIndex = Number(b.dataset.replaceShot);
+          fileInput.value = "";
+          fileInput.click();
+        }));
+        $$("[data-del-shot]", el).forEach((b) => b.addEventListener("click", () => {
+          draftConfig.reviewScreenshots.splice(Number(b.dataset.delShot), 1);
+          setDirty(true);
+          renderReviewsTab();
+        }));
+        $$("[data-move-shot]", el).forEach((b) => b.addEventListener("click", () => {
+          const [idxStr, dirStr] = b.dataset.moveShot.split(":");
+          const idx = Number(idxStr);
+          const swap = idx + Number(dirStr);
+          if (swap < 0 || swap >= draftConfig.reviewScreenshots.length) return;
+          const tmp = draftConfig.reviewScreenshots[idx];
+          draftConfig.reviewScreenshots[idx] = draftConfig.reviewScreenshots[swap];
+          draftConfig.reviewScreenshots[swap] = tmp;
+          setDirty(true);
+          renderReviewsTab();
+        }));
 
         $$("[data-faq-idx]", el).forEach((row) => {
           const i = Number(row.dataset.faqIdx);

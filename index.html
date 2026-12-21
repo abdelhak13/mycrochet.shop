@@ -1616,11 +1616,11 @@
     }
 
     /* =========================================================
-       12. SOCIAL PROOF POST CARDS (MATCHING REFERENCE SCREENSHOT)
+       12. REVIEW SCREENSHOTS CAROUSEL (MATCHING RESULTS STYLE)
        ========================================================= */
     .placeholder-notice {
       max-width: 720px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       padding: 12px 18px;
       background: var(--lavender-soft);
       border: 1.5px dashed var(--lavender);
@@ -1630,336 +1630,102 @@
       font-weight: 700;
       color: var(--purple-ink);
     }
-    .testimonials-wrap {
+    .reviews-empty {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      background: var(--cream);
+      border: 1.5px dashed var(--lavender);
+      border-radius: 20px;
+      text-align: center;
+      color: var(--brown-soft);
+    }
+    .reviews-empty strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--brown);
+      margin-bottom: 6px;
+    }
+    .reviews-empty p {
+      font-size: 0.94rem;
+      color: var(--brown-muted);
+      margin: 0 auto;
+      max-width: 480px;
+    }
+    .reviews-carousel-wrap {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .reviews-viewport {
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 6px 2px 12px;
+    }
+    .reviews-track {
+      display: flex;
+      gap: 18px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      align-items: stretch;
+    }
+    .review-shot-card {
+      flex: 0 0 100%;
+      position: relative;
+      border: 1px solid #E9E5EF;
+      padding: 10px;
+      background: var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(45, 28, 18, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .review-shot-card:hover,
+    .review-shot-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--lavender);
+      box-shadow: 0 14px 30px rgba(74, 42, 26, 0.13);
+    }
+    .review-shot-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      background: #FAF8FC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       position: relative;
     }
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .social-post-card {
-      background: var(--white);
-      border: 1px solid #E9E5EF;
-      border-radius: 16px;
-      padding: 20px 20px 10px;
-      box-shadow: 0 3px 16px rgba(45, 28, 18, 0.055);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .social-post-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 26px rgba(45, 28, 18, 0.09);
-    }
-    .social-post-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .social-post-author {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .social-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--lavender-light);
-      color: var(--purple-ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 0.94rem;
-      font-weight: 700;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1.5px solid #E7DBF5;
-    }
-    .social-avatar img {
+    .review-shot-frame img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .social-author-info {
-      min-width: 0;
+    .review-shot-card:hover .review-shot-frame img,
+    .review-shot-card:focus-visible .review-shot-frame img {
+      transform: scale(1.025);
     }
-    .social-author-name {
-      font-family: var(--font-body);
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #1A1A1F;
-      line-height: 1.25;
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .social-author-time {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #696470;
-      display: block;
-      margin-top: 2px;
-    }
-    .social-post-dots {
-      color: #5C5763;
-      font-size: 1.1rem;
-      line-height: 1;
-      letter-spacing: 0.08em;
-      padding: 4px;
-      flex-shrink: 0;
-      user-select: none;
-    }
-    .social-post-quote {
-      font-size: 0.98rem;
-      color: #232026;
-      line-height: 1.58;
-      font-weight: 600;
-      flex: 1;
-    }
-    .social-post-stats {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 22px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #524D59;
-      padding-top: 2px;
-    }
-    .social-reactions {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .reaction-stack {
-      display: inline-flex;
-      align-items: center;
-    }
-    .reaction-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1.5px solid var(--white);
-      margin-left: -4px;
-      color: var(--white);
-    }
-    .reaction-dot:first-child { margin-left: 0; }
-    .reaction-dot.r-like { background: #1877F2; }
-    .reaction-dot.r-love { background: #F33E58; }
-    .reaction-dot.r-care { background: #F5A623; }
-    .reaction-dot svg {
-      width: 10px;
-      height: 10px;
-    }
-    .social-post-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid #ECE8F2;
-      padding-top: 6px;
-      gap: 4px;
-    }
-    .social-action-btn {
-      border: 0;
-      background: transparent;
-      color: #4F4A57;
-      font-family: var(--font-body);
-      font-size: 0.84rem;
+    .review-shot-caption {
+      font-size: 0.86rem;
       font-weight: 700;
-      padding: 8px 6px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease;
+      color: var(--brown-soft);
+      line-height: 1.35;
+      padding: 0 6px 4px;
     }
-    .social-action-btn svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-    .social-action-btn:hover {
-      background: #F5F1FA;
-      color: var(--purple-deep);
-    }
-    .social-action-btn.is-liked {
-      color: #1877F2;
-      background: #EEF5FF;
-    }
-
-    /* Real customer review submission form */
-    .review-submit-wrap {
-      max-width: 720px;
-      margin: 34px auto 0;
-      text-align: center;
-    }
-    .review-toggle-btn {
-      border: 1.5px solid var(--lavender);
-      background: var(--lavender-soft);
-      color: var(--purple-ink);
-      font-family: var(--font-display);
-      font-size: 0.98rem;
-      font-weight: 700;
-      padding: 12px 24px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-    }
-    .review-toggle-btn:hover {
-      background: var(--lavender-light);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(122, 79, 163, 0.14);
-    }
-    .review-form-card {
-      margin-top: 18px;
-      text-align: left;
-      background: var(--cream);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 10px 28px rgba(74, 42, 26, 0.06);
-      display: none;
-    }
-    .review-form-card.is-open {
-      display: block;
-    }
-    .review-form-card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 4px;
-    }
-    .review-form-sub {
-      font-size: 0.9rem;
-      color: var(--brown-muted);
-      margin-bottom: 18px;
-    }
-    .review-form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 640px) {
-      .review-form-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .review-form-grid .rf-span-2 {
-        grid-column: 1 / -1;
-      }
-    }
-    .rf-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .rf-field label {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--brown);
-    }
-    .rf-input,
-    .rf-select,
-    .rf-textarea {
-      width: 100%;
-      border: 1.5px solid var(--border-soft);
-      background: var(--white);
-      color: var(--brown);
-      font-family: var(--font-body);
-      font-size: 0.95rem;
-      padding: 10px 13px;
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .rf-textarea {
-      min-height: 98px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-    .rf-input:focus,
-    .rf-select:focus,
-    .rf-textarea:focus {
-      border-color: var(--purple-deep);
-      box-shadow: 0 0 0 3px rgba(122, 79, 163, 0.15);
-    }
-    .avatar-picker-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 2px;
-    }
-    .avatar-pick-btn {
-      width: 50px;
-      height: 50px;
-      padding: 2px;
-      border-radius: 50%;
-      border: 2.5px solid transparent;
-      background: var(--white);
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .avatar-pick-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      display: block;
-    }
-    .avatar-pick-btn:hover {
-      transform: translateY(-1px);
-    }
-    .avatar-pick-btn.is-selected {
-      border-color: var(--purple-deep);
-      box-shadow: 0 0 0 3px rgba(185, 139, 224, 0.35);
-    }
-    .rf-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-    }
-    .rf-count {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--brown-muted);
-    }
-    .rf-status {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: none;
-    }
-    .rf-status.is-error {
-      display: block;
-      background: #FFF1F3;
-      color: #9F1239;
-      border: 1px solid #FECDD3;
-    }
-    .rf-status.is-success {
-      display: block;
-      background: #F0FDF4;
-      color: #166534;
-      border: 1px solid #BBF7D0;
+    .review-shot-card:hover .result-card-zoom,
+    .review-shot-card:focus-visible .result-card-zoom {
+      opacity: 1;
+      transform: translateY(0);
     }
     .social-toast {
       position: fixed;
@@ -2430,7 +2196,10 @@
     .lightbox-img-frame img {
       width: 100%;
       height: auto;
+      max-height: 75vh;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
     }
     .modal-title {
       font-size: 1.35rem;
@@ -2468,22 +2237,18 @@
       .steps-grid {
         grid-template-columns: repeat(3, 1fr);
       }
-      .result-card {
+      .result-card,
+      .review-shot-card {
         flex: 0 0 calc((100% - 18px) / 2);
-      }
-      .testimonials-grid {
-        grid-template-columns: repeat(2, 1fr);
       }
       .slider-controls {
         display: none;
       }
     }
     @media (min-width: 1024px) {
-      .result-card {
+      .result-card,
+      .review-shot-card {
         flex: 0 0 calc((100% - 36px) / 3);
-      }
-      .testimonials-grid {
-        grid-template-columns: repeat(3, 1fr);
       }
       .results-nav-prev { left: -18px; }
       .results-nav-next { right: -18px; }
@@ -3310,76 +3075,35 @@
     </section>
 
     <!-- =========================================================
-         12. SOCIAL PROOF (CLEARLY MARKED PLACEHOLDERS — NO FAKE REVIEWS)
+         12. CUSTOMER REVIEW SCREENSHOTS (UPLOADED IN ADMIN STUDIO)
          ========================================================= -->
     <section class="section section-white" id="reviews">
       <div class="container">
         <div class="section-head reveal">
           <span class="section-kicker" id="reviews-kicker">Community Social Proof</span>
           <h2 id="reviews-title">What Makers Say About the Bundle</h2>
-          <p id="reviews-subtitle">Add your real social posts and buyer comments directly in Admin Studio.</p>
+          <p id="reviews-subtitle">Screenshots from makers using the bundle — click any image to zoom in.</p>
         </div>
 
-        <div class="placeholder-notice reveal">
-          Placeholder section — replace these social-post cards inside <strong>Admin Studio → Reviews</strong> or <strong>CONFIG.testimonials</strong> with your real buyer reviews before launching.
+        <div class="reviews-empty reveal" id="reviews-empty">
+          <strong>Customer Review Screenshots</strong>
+          <p>Upload your real customer review screenshots inside <strong>Admin Studio → Results, Reviews &amp; FAQ</strong> to display them here.</p>
         </div>
 
-        <div class="testimonials-wrap reveal">
-          <div class="testimonials-grid" id="testimonials-grid">
-            <!-- Populated cleanly from CONFIG.testimonials -->
-          </div>
-          <div class="slider-controls" aria-label="Review navigation">
-            <button type="button" class="slider-btn" id="review-prev" aria-label="Previous review">‹</button>
-            <button type="button" class="slider-btn" id="review-next" aria-label="Next review">›</button>
-          </div>
-        </div>
-
-        <div class="review-submit-wrap reveal" id="review-submit-wrap">
-          <button type="button" class="review-toggle-btn" id="review-toggle-btn" aria-expanded="false" aria-controls="review-form-card">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            Leave a Real Review
+        <div class="reviews-carousel-wrap reveal" id="reviews-carousel-wrap" style="display:none;">
+          <button type="button" class="results-nav-btn results-nav-prev" id="reviews-prev" aria-label="Previous review screenshots">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-
-          <form class="review-form-card" id="review-form-card" novalidate>
-            <h3>Share Your Experience</h3>
-            <p class="review-form-sub">Tried a pattern from the bundle? Leave an honest note — it will be reviewed in Admin Studio before appearing on this page.</p>
-            <div class="review-form-grid">
-              <div class="rf-field">
-                <label for="rf-name">Your Name</label>
-                <input class="rf-input" id="rf-name" name="name" type="text" maxlength="60" placeholder="e.g. Maya L." required />
-              </div>
-              <div class="rf-field">
-                <label for="rf-category">Favorite Category (optional)</label>
-                <select class="rf-select" id="rf-category" name="category">
-                  <option value="">Choose a category...</option>
-                  <option value="Amigurumi & Toys">Amigurumi &amp; Toys</option>
-                  <option value="Sea Creatures">Sea Creatures</option>
-                  <option value="Baby Crochet">Baby Crochet</option>
-                  <option value="Plants & Flowers">Plants &amp; Flowers</option>
-                  <option value="Bags & Wearables">Bags &amp; Wearables</option>
-                  <option value="Dolls & Vintage">Dolls &amp; Vintage</option>
-                  <option value="Seasonal & Gifts">Seasonal &amp; Gifts</option>
-                </select>
-              </div>
-              <div class="rf-field rf-span-2">
-                <label>Pick a Cozy Crochet Avatar</label>
-                <div class="avatar-picker-row" id="rf-avatar-picker" role="radiogroup" aria-label="Choose a crochet avatar"></div>
-              </div>
-              <div class="rf-field rf-span-2">
-                <label for="rf-quote">Your Comment</label>
-                <textarea class="rf-textarea" id="rf-quote" name="quote" maxlength="420" placeholder="Tell fellow makers what you made or loved most about the bundle..." required></textarea>
-              </div>
-            </div>
-            <div class="rf-footer">
-              <span class="rf-count" id="rf-count">0 / 420 characters</span>
-              <button type="submit" class="btn btn-primary" id="rf-submit-btn">Submit Review</button>
-            </div>
-            <div class="rf-status" id="rf-status" role="status" aria-live="polite"></div>
-          </form>
+          <div class="reviews-viewport" id="reviews-viewport">
+            <div class="reviews-track" id="reviews-track"></div>
+          </div>
+          <button type="button" class="results-nav-btn results-nav-next" id="reviews-next" aria-label="Next review screenshots">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="results-dots" id="reviews-dots" aria-label="Review screenshot carousel pagination"></div>
         </div>
       </div>
     </section>
-    <div class="social-toast" id="social-toast" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
          13. BONUS / TRUST BOX — IMPORTANT 100% DIGITAL NOTICE
@@ -3773,74 +3497,13 @@
         }
       ],
 
-      // Replace these clearly marked placeholders with real customer reviews only
+      // Upload real customer review screenshots inside Admin Studio → Reviews
       reviewsHeading: {
         kicker: "Community Social Proof",
         title: "What Makers Say About the Bundle",
-        subtitle: "Share your real crochet experience below or manage published reviews in Admin Studio."
+        subtitle: "Screenshots from makers using the bundle — click any image to zoom in."
       },
-      testimonials: [
-        {
-          quote: "[Your real review here — add a genuine comment about how easy the folders are to browse and start crocheting.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_yarn_lavender_1797812761209.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        },
-        {
-          quote: "[Your real review here — share a customer post about their finished amigurumi toys or handmade gifts.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_crochet_bear_1797812762191.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        },
-        {
-          quote: "[Your real review here — highlight a genuine maker talking about printing PDFs or relaxing evening projects.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_yarn_pink_1797812761663.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        },
-        {
-          quote: "[Your real review here — paste a real message from a happy crocheter exploring baby patterns or blankets.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_crochet_daisy_1797812762802.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        },
-        {
-          quote: "[Your real review here — add authentic feedback about beginner-friendly projects or stitch variety.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_yarn_sage_1797812761886.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        },
-        {
-          quote: "[Your real review here — share a real quote about favorite categories like bags, flowers, or seasonal decor.]",
-          name: "[Customer name]",
-          meta: "Placeholder card",
-          initials: "CN",
-          avatarUrl: "/src/assets/images/avatar_crochet_teacup_1797812762335.jpg",
-          timeAgo: "[Date]",
-          likes: "",
-          comments: ""
-        }
-      ],
+      reviewScreenshots: [],
 
       // Footer legal/policy text placeholders (replace with real pages or links)
       policies: {
@@ -4021,109 +3684,82 @@
         });
       }
 
-      // Toast feedback for interactive social buttons
-      const socialToast = document.getElementById("social-toast");
-      let toastTimer = null;
-      function showSocialToast(msg) {
-        if (!socialToast) return;
-        socialToast.textContent = msg;
-        socialToast.classList.add("is-open");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => socialToast.classList.remove("is-open"), 2400);
+      // 2B. Render Review Screenshots carousel (same pattern as Results After Using This Bundle)
+      const reviewsCarouselWrap = document.getElementById("reviews-carousel-wrap");
+      const reviewsEmpty = document.getElementById("reviews-empty");
+      const reviewsTrack = document.getElementById("reviews-track");
+      const reviewsPrevBtn = document.getElementById("reviews-prev");
+      const reviewsNextBtn = document.getElementById("reviews-next");
+      const reviewsDots = document.getElementById("reviews-dots");
+      let reviewSlideIndex = 0;
+
+      function getVisibleReviewsCount() {
+        if (window.innerWidth >= 1024) return 3;
+        if (window.innerWidth >= 640) return 2;
+        return 1;
       }
 
-      // 2B. Render social-proof post cards (clearly marked placeholders until edited in Admin)
-      const testimonialsGrid = document.getElementById("testimonials-grid");
-      let activeReviewIndex = 0;
+      function getReviewScreenshots() {
+        const raw = Array.isArray(CONFIG.reviewScreenshots) ? CONFIG.reviewScreenshots : [];
+        return raw.filter(item => item && typeof item.image === "string" && safeImageUrl(item.image));
+      }
 
-      const thumbSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
-      const commentSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-      const shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
-      const miniThumbSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10h4v11H2V10zm20 1.5c0-1.1-.9-2-2-2h-5.31l.82-3.92.03-.26c0-.41-.17-.79-.44-1.06L14.04 3 7.59 9.46C7.22 9.83 7 10.33 7 10.87V19c0 1.1.9 2 2 2h8.26c.83 0 1.54-.5 1.84-1.22l2.74-6.4c.09-.23.16-.47.16-.72v-1.16z"/></svg>';
-      const miniHeartSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-      const miniSmileSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/><path d="M12 18c2.7 0 4.9-1.8 5.4-4.2H6.6C7.1 16.2 9.3 18 12 18z"/></svg>';
+      function updateReviewsSlide() {
+        if (!reviewsTrack) return;
+        const list = getReviewScreenshots();
+        const visible = getVisibleReviewsCount();
+        const maxIndex = Math.max(0, list.length - visible);
+        if (reviewSlideIndex > maxIndex) reviewSlideIndex = maxIndex;
+        if (reviewSlideIndex < 0) reviewSlideIndex = 0;
 
-      function renderTestimonials() {
-        if (!testimonialsGrid) return;
-        const list = Array.isArray(CONFIG.testimonials) ? CONFIG.testimonials : [];
-        testimonialsGrid.innerHTML = list.map((item, idx) => {
-          const avatarSrc = safeUrl(item.avatarUrl || "");
-          const avatarInner = avatarSrc
-            ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(item.name || "Customer")}" width="1024" height="1024" loading="lazy" decoding="async" />`
-            : escapeHtml(item.initials || "CN");
-          const subLine = [item.timeAgo, item.meta].filter(Boolean).join(" • ");
-          const hasLikes = typeof item.likes === "string" && item.likes.trim() !== "";
-          const hasComments = typeof item.comments === "string" && item.comments.trim() !== "";
-          const quoteText = String(item.quote || "").trim();
-          const formattedQuote = quoteText.startsWith("“") || quoteText.startsWith('"') ? quoteText : `"${quoteText}"`;
-          return `<article class="social-post-card" data-review-idx="${idx}">
-            <div class="social-post-head">
-              <div class="social-post-author">
-                <span class="social-avatar" aria-hidden="true">${avatarInner}</span>
-                <div class="social-author-info">
-                  <span class="social-author-name">${escapeHtml(item.name || "[Customer name]")}</span>
-                  ${subLine ? `<span class="social-author-time">${escapeHtml(subLine)}</span>` : ""}
-                </div>
-              </div>
-              <span class="social-post-dots" aria-hidden="true">•••</span>
-            </div>
-            <p class="social-post-quote">${escapeHtml(formattedQuote)}</p>
-            <div class="social-post-stats">
-              <span class="social-reactions">
-                <span class="reaction-stack" aria-hidden="true">
-                  <span class="reaction-dot r-like">${miniThumbSvg}</span>
-                  <span class="reaction-dot r-love">${miniHeartSvg}</span>
-                  <span class="reaction-dot r-care">${miniSmileSvg}</span>
-                </span>
-                ${hasLikes ? `<span>${escapeHtml(item.likes.trim())}</span>` : ""}
-              </span>
-              ${hasComments ? `<span>${escapeHtml(item.comments.trim())}</span>` : ""}
-            </div>
-            <div class="social-post-actions">
-              <button type="button" class="social-action-btn" data-social-action="like" aria-pressed="false">${thumbSvg}<span>Like</span></button>
-              <button type="button" class="social-action-btn" data-social-action="comment">${commentSvg}<span>Comment</span></button>
-              <button type="button" class="social-action-btn" data-social-action="share">${shareSvg}<span>Share</span></button>
-            </div>
-          </article>`;
+        const firstCard = reviewsTrack.querySelector(".review-shot-card");
+        if (firstCard) {
+          const step = firstCard.getBoundingClientRect().width + 18;
+          reviewsTrack.style.transform = `translateX(${-reviewSlideIndex * step}px)`;
+        } else {
+          reviewsTrack.style.transform = "translateX(0px)";
+        }
+
+        if (reviewsPrevBtn) reviewsPrevBtn.disabled = reviewSlideIndex <= 0;
+        if (reviewsNextBtn) reviewsNextBtn.disabled = reviewSlideIndex >= maxIndex;
+
+        if (reviewsDots) {
+          const dotCount = maxIndex + 1;
+          reviewsDots.style.display = dotCount > 1 ? "flex" : "none";
+          reviewsDots.innerHTML = Array.from({ length: dotCount }, (_, idx) =>
+            `<button type="button" class="results-dot${idx === reviewSlideIndex ? " is-active" : ""}" data-review-dot="${idx}" aria-label="Show review screenshot slide ${idx + 1}"></button>`
+          ).join("");
+          reviewsDots.querySelectorAll("[data-review-dot]").forEach(dot => {
+            dot.addEventListener("click", () => {
+              reviewSlideIndex = Number(dot.getAttribute("data-review-dot") || 0);
+              updateReviewsSlide();
+            });
+          });
+        }
+      }
+
+      function renderReviewScreenshots() {
+        const list = getReviewScreenshots();
+        if (reviewsEmpty) reviewsEmpty.style.display = list.length === 0 ? "block" : "none";
+        if (reviewsCarouselWrap) reviewsCarouselWrap.style.display = list.length > 0 ? "block" : "none";
+        if (!reviewsTrack) return;
+
+        const zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+        reviewsTrack.innerHTML = list.map((item, idx) => {
+          const imgSrc = escapeHtml(safeImageUrl(item.image));
+          const capRaw = String(item.caption || "").trim();
+          const altText = escapeHtml(capRaw || `Customer review screenshot ${idx + 1}`);
+          const capText = escapeHtml(capRaw);
+          return `<button type="button" class="review-shot-card" data-lightbox="${imgSrc}" data-title="${altText}" data-desc="${capText ? "Customer review screenshot" : ""}">
+            <span class="review-shot-frame">
+              <img src="${imgSrc}" alt="${altText}" loading="lazy" decoding="async" />
+              <span class="result-card-zoom" aria-hidden="true">${zoomIcon}</span>
+            </span>
+            ${capText ? `<span class="review-shot-caption">${capText}</span>` : ""}
+          </button>`;
         }).join("");
-
-        testimonialsGrid.querySelectorAll("[data-social-action='like']").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const next = !btn.classList.contains("is-liked");
-            btn.classList.toggle("is-liked", next);
-            btn.setAttribute("aria-pressed", String(next));
-            btn.querySelector("span").textContent = next ? "Liked" : "Like";
-          });
-        });
-        testimonialsGrid.querySelectorAll("[data-social-action='comment']").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openReviewFormAndFocus();
-          });
-        });
-        testimonialsGrid.querySelectorAll("[data-social-action='share']").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(window.location.href);
-                showSocialToast("Bundle link copied to clipboard!");
-              } else {
-                showSocialToast("Share this page: " + window.location.host);
-              }
-            } catch (err) {
-              showSocialToast("Share this page: " + window.location.host);
-            }
-          });
-        });
-
-        updateMobileReviewView();
-      }
-
-      function updateMobileReviewView() {
-        const cards = testimonialsGrid ? testimonialsGrid.querySelectorAll(".social-post-card") : [];
-        const isMobile = window.innerWidth < 640;
-        cards.forEach((card, idx) => {
-          card.style.display = (!isMobile || idx === activeReviewIndex) ? "flex" : "none";
-        });
+        if (typeof bindLightboxButtons === "function") bindLightboxButtons();
+        requestAnimationFrame(updateReviewsSlide);
       }
 
       function escapeHtml(str) {
@@ -4133,136 +3769,25 @@
       }
 
       renderResults();
-      renderTestimonials();
-
-      // 2C. Real Customer Review Submission Form
-      const COZY_AVATARS = [
-        { url: "/src/assets/images/avatar_yarn_lavender_1797812761209.jpg", label: "Lavender yarn ball" },
-        { url: "/src/assets/images/avatar_crochet_bear_1797812762191.jpg", label: "Crochet teddy bear" },
-        { url: "/src/assets/images/avatar_yarn_pink_1797812761663.jpg", label: "Pink heart yarn" },
-        { url: "/src/assets/images/avatar_crochet_daisy_1797812762802.jpg", label: "Daisy granny square" },
-        { url: "/src/assets/images/avatar_yarn_sage_1797812761886.jpg", label: "Sage sprout yarn" },
-        { url: "/src/assets/images/avatar_crochet_teacup_1797812762335.jpg", label: "Yarn mug and hook" }
-      ];
-      let selectedAvatarUrl = COZY_AVATARS[0].url;
-      const reviewToggleBtn = document.getElementById("review-toggle-btn");
-      const reviewFormCard = document.getElementById("review-form-card");
-      const avatarPickerEl = document.getElementById("rf-avatar-picker");
-      const rfQuote = document.getElementById("rf-quote");
-      const rfCount = document.getElementById("rf-count");
-      const rfStatus = document.getElementById("rf-status");
-      const rfName = document.getElementById("rf-name");
-      const rfCategory = document.getElementById("rf-category");
-      const rfSubmitBtn = document.getElementById("rf-submit-btn");
-
-      function renderAvatarPicker() {
-        if (!avatarPickerEl) return;
-        avatarPickerEl.innerHTML = COZY_AVATARS.map((av) =>
-          `<button type="button" class="avatar-pick-btn${av.url === selectedAvatarUrl ? " is-selected" : ""}" role="radio" aria-checked="${av.url === selectedAvatarUrl ? "true" : "false"}" aria-label="${escapeHtml(av.label)}" data-pick-avatar="${escapeHtml(av.url)}"><img src="${escapeHtml(av.url)}" alt="${escapeHtml(av.label)}" width="1024" height="1024" loading="lazy" decoding="async" /></button>`
-        ).join("");
-        avatarPickerEl.querySelectorAll("[data-pick-avatar]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            selectedAvatarUrl = btn.getAttribute("data-pick-avatar") || COZY_AVATARS[0].url;
-            renderAvatarPicker();
-          });
-        });
-      }
-      renderAvatarPicker();
-
-      function openReviewFormAndFocus() {
-        if (!reviewFormCard || !reviewToggleBtn) return;
-        reviewFormCard.classList.add("is-open");
-        reviewToggleBtn.setAttribute("aria-expanded", "true");
-        reviewFormCard.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => { if (rfName) rfName.focus(); }, 350);
-      }
-
-      if (reviewToggleBtn && reviewFormCard) {
-        reviewToggleBtn.addEventListener("click", () => {
-          const willOpen = !reviewFormCard.classList.contains("is-open");
-          reviewFormCard.classList.toggle("is-open", willOpen);
-          reviewToggleBtn.setAttribute("aria-expanded", String(willOpen));
-          if (willOpen && rfName) setTimeout(() => rfName.focus(), 100);
-        });
-      }
-
-      if (rfQuote && rfCount) {
-        rfQuote.addEventListener("input", () => {
-          rfCount.textContent = rfQuote.value.length + " / 420 characters";
-        });
-      }
-
-      function setReviewStatus(type, msg) {
-        if (!rfStatus) return;
-        rfStatus.className = "rf-status " + (type === "error" ? "is-error" : "is-success");
-        rfStatus.textContent = msg;
-      }
-
-      if (reviewFormCard) {
-        reviewFormCard.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const name = (rfName && rfName.value.trim()) || "";
-          const category = (rfCategory && rfCategory.value.trim()) || "";
-          const quote = (rfQuote && rfQuote.value.trim()) || "";
-          if (name.length < 2) {
-            setReviewStatus("error", "Please enter your name (at least 2 characters).");
-            return;
-          }
-          if (quote.length < 10) {
-            setReviewStatus("error", "Please write at least 10 characters about your experience.");
-            return;
-          }
-
-          if (rfSubmitBtn) { rfSubmitBtn.disabled = true; rfSubmitBtn.textContent = "Sending..."; }
-          try {
-            const res = await fetch("/api/reviews", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name, category, quote, avatarUrl: selectedAvatarUrl })
-            });
-            if (res.ok) {
-              const data = await res.json().catch(() => ({}));
-              setReviewStatus("success", data.message || "Thank you! Your review has been submitted for approval.");
-              reviewFormCard.reset();
-              if (rfCount) rfCount.textContent = "0 / 420 characters";
-            } else if (res.status === 404 || res.status === 405) {
-              // Static hosting fallback (e.g., Cloudflare Pages) — store note safely in localStorage for preview
-              setReviewStatus("success", "Thanks for your feedback! On static hosting, please also email your review to " + CONFIG.supportEmail + " so we can feature it on the page.");
-              reviewFormCard.reset();
-              if (rfCount) rfCount.textContent = "0 / 420 characters";
-            } else {
-              const data = await res.json().catch(() => ({}));
-              setReviewStatus("error", data.error || "Could not submit your review right now. Please try again.");
-            }
-          } catch (err) {
-            setReviewStatus("success", "Thanks for your feedback! To publish it live, please email your note to " + CONFIG.supportEmail + ".");
-            reviewFormCard.reset();
-            if (rfCount) rfCount.textContent = "0 / 420 characters";
-          } finally {
-            if (rfSubmitBtn) { rfSubmitBtn.disabled = false; rfSubmitBtn.textContent = "Submit Review"; }
-          }
-        });
-      }
+      renderReviewScreenshots();
 
       window.addEventListener("resize", () => {
-        updateMobileReviewView();
         updateResultsSlide();
+        updateReviewsSlide();
       });
 
-      const prevBtn = document.getElementById("review-prev");
-      const nextBtn = document.getElementById("review-next");
-      if (prevBtn) {
-        prevBtn.addEventListener("click", () => {
-          if (!CONFIG.testimonials.length) return;
-          activeReviewIndex = (activeReviewIndex - 1 + CONFIG.testimonials.length) % CONFIG.testimonials.length;
-          updateMobileReviewView();
+      if (reviewsPrevBtn) {
+        reviewsPrevBtn.addEventListener("click", () => {
+          reviewSlideIndex = Math.max(0, reviewSlideIndex - 1);
+          updateReviewsSlide();
         });
       }
-      if (nextBtn) {
-        nextBtn.addEventListener("click", () => {
-          if (!CONFIG.testimonials.length) return;
-          activeReviewIndex = (activeReviewIndex + 1) % CONFIG.testimonials.length;
-          updateMobileReviewView();
+      if (reviewsNextBtn) {
+        reviewsNextBtn.addEventListener("click", () => {
+          const list = getReviewScreenshots();
+          const maxIndex = Math.max(0, list.length - getVisibleReviewsCount());
+          reviewSlideIndex = Math.min(maxIndex, reviewSlideIndex + 1);
+          updateReviewsSlide();
         });
       }
 
@@ -4476,6 +4001,14 @@
         return "";
       }
 
+      function safeImageUrl(val) {
+        if (typeof val !== "string") return "";
+        const s = val.trim();
+        if (!s) return "";
+        if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+        return safeUrl(s);
+      }
+
       const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
       const bigCheckSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
       const zoomSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
@@ -4546,7 +4079,7 @@
           btn.dataset.lbBound = "1";
           btn.addEventListener("click", () => {
             if (!lightboxImg || !lightboxFrame || !lightboxTitle || !lightboxDesc) return;
-            const imgUrl = safeUrl(btn.getAttribute("data-lightbox") || "");
+            const imgUrl = safeImageUrl(btn.getAttribute("data-lightbox") || "");
             if (!imgUrl) return;
             lightboxImg.src = imgUrl;
             lightboxImg.alt = btn.getAttribute("data-title") || "Pattern preview";
@@ -4575,7 +4108,7 @@
         if (cfg.resultsHeading) CONFIG.resultsHeading = cfg.resultsHeading;
         if (Array.isArray(cfg.results)) CONFIG.results = cfg.results;
         if (cfg.reviewsHeading) CONFIG.reviewsHeading = cfg.reviewsHeading;
-        if (Array.isArray(cfg.testimonials)) CONFIG.testimonials = cfg.testimonials;
+        if (Array.isArray(cfg.reviewScreenshots)) CONFIG.reviewScreenshots = cfg.reviewScreenshots;
 
         document.querySelectorAll("[data-price-current]").forEach(el => { el.textContent = CONFIG.currentPrice; });
         document.querySelectorAll("[data-price-old]").forEach(el => { el.textContent = CONFIG.oldPrice; });
@@ -4779,7 +4312,7 @@
         }
         renderResults();
 
-        // Reviews heading & placeholder notice
+        // Reviews heading & uploaded review screenshots
         if (cfg.reviewsHeading) {
           const vk = document.getElementById("reviews-kicker");
           const vt = document.getElementById("reviews-title");
@@ -4788,11 +4321,7 @@
           if (vt && cfg.reviewsHeading.title) vt.textContent = cfg.reviewsHeading.title;
           if (vs && cfg.reviewsHeading.subtitle) vs.textContent = cfg.reviewsHeading.subtitle;
         }
-        const noticeEl = document.querySelector(".placeholder-notice");
-        if (noticeEl && typeof cfg.showReviewsPlaceholderNotice === "boolean") {
-          noticeEl.style.display = cfg.showReviewsPlaceholderNotice ? "block" : "none";
-        }
-        renderTestimonials();
+        renderReviewScreenshots();
 
         // Important Digital Product Notice
         if (cfg.importantNotice) {

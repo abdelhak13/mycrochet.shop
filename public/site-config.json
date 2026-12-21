@@ -440,9 +440,10 @@
   "reviewsHeading": {
     "kicker": "Community Social Proof",
     "title": "What Makers Say About the Bundle",
-    "subtitle": "Share your real crochet experience below or manage published reviews in Admin Studio."
+    "subtitle": "Screenshots from makers using the bundle — click any image to zoom in."
   },
-  "showReviewsPlaceholderNotice": true,
+  "showReviewsPlaceholderNotice": false,
+  "reviewScreenshots": [],
   "testimonials": [
     {
       "quote": "[Your real review here — add a genuine comment about how easy the folders are to browse and start crocheting.]",

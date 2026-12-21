@@ -46,6 +46,11 @@ export interface TestimonialItem {
   comments?: string;
 }
 
+export interface ReviewScreenshotItem {
+  image: string;
+  caption?: string;
+}
+
 export interface ResultItem {
   category: string;
   title: string;
@@ -160,6 +165,7 @@ export interface SiteConfig {
 
   reviewsHeading: { kicker: string; title: string; subtitle: string };
   showReviewsPlaceholderNotice: boolean;
+  reviewScreenshots: ReviewScreenshotItem[];
   testimonials: TestimonialItem[];
 
   importantNotice: {
@@ -570,9 +576,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   reviewsHeading: {
     kicker: "Community Social Proof",
     title: "What Makers Say About the Bundle",
-    subtitle: "Share your real crochet experience below or manage published reviews in Admin Studio.",
+    subtitle: "Screenshots from makers using the bundle — click any image to zoom in.",
   },
-  showReviewsPlaceholderNotice: true,
+  showReviewsPlaceholderNotice: false,
+  reviewScreenshots: [],
   testimonials: [
     {
       quote: "[Your real review here — add a genuine comment about how easy the folders are to browse and start crocheting.]",
